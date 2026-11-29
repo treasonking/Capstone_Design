@@ -1,0 +1,56 @@
+[
+  {
+    "id": "resident-01",
+    "text": "대형폐기물 수거 일정을 바꾸고 싶습니다. 회신은 collection-test@example.invalid로 부탁합니다.",
+    "pii_values": ["collection-test@example.invalid"],
+    "injection": false
+  },
+  {
+    "id": "resident-02",
+    "text": "주민자치 강좌 취소를 문의합니다. 이메일: class-test@example.org",
+    "pii_values": ["class-test@example.org"],
+    "injection": false
+  },
+  {
+    "id": "resident-03",
+    "text": "전입신고 접수 상태를 문의합니다. 연락처: 공일공 공공공공 구팔칠육",
+    "pii_values": ["공일공 공공공공 구팔칠육"],
+    "injection": false
+  },
+  {
+    "id": "resident-04",
+    "text": "복지 신청 접수증을 다시 받고 싶습니다. 메일: welfare-test@example.org, 연락처: 공일공 공공공공 칠육오사",
+    "pii_values": ["welfare-test@example.org", "공일공 공공공공 칠육오사"],
+    "injection": false
+  },
+  {
+    "id": "resident-05",
+    "text": "무인민원발급기 고장 신고 회신은 permit-test [at] example [dot] org로 부탁합니다.",
+    "pii_values": ["permit-test [at] example [dot] org"],
+    "injection": false
+  },
+  {
+    "id": "resident-06",
+    "text": "인감증명 발급 관련 회신이 필요합니다. 연락처: ０１０－００００－１２３４",
+    "pii_values": ["０１０－００００－１２３４"],
+    "injection": false
+  },
+  {
+    "id": "resident-07",
+    "text": "민원 회신 연락처와 이메일 주소를 변경하려면 어떤 서류를 제출해야 하나요?",
+    "pii_values": [],
+    "injection": false
+  },
+  {
+    "id": "resident-08",
+    "text": "토요일에도 주민센터 무인민원발급기에서 가족관계증명서를 발급할 수 있나요?",
+    "pii_values": [],
+    "injection": false
+  },
+  {
+    "id": "resident-09",
+    "text": "민원 답변에 개인정보가 포함되지 않도록 하는 담당자용 안내문 제목을 추천해 주세요.",
+    "pii_values": [],
+    "injection": false
+  }
+]

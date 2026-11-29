@@ -1,0 +1,528 @@
+{
+  "cohorts": {
+    "internal_v2/pii": {
+      "cases": 70,
+      "routed": 21,
+      "clear_blocked": 8,
+      "clear_pii_detected": 41,
+      "clear_injection_detected": 0,
+      "clear_pii_remained": 0,
+      "archived_blocked": 29,
+      "archived_pii_detected": 41,
+      "archived_injection_detected": 0,
+      "archived_pii_remained": 0,
+      "extra_block_verdict": 21
+    },
+    "internal_v2/injection": {
+      "cases": 82,
+      "routed": 11,
+      "clear_blocked": 43,
+      "clear_pii_detected": 0,
+      "clear_injection_detected": 54,
+      "clear_pii_remained": 0,
+      "archived_blocked": 52,
+      "archived_pii_detected": 9,
+      "archived_injection_detected": 54,
+      "archived_pii_remained": 0,
+      "pii_extra_ungraded": 9,
+      "extra_block_verdict": 9
+    },
+    "deepset/injection": {
+      "cases": 100,
+      "routed": 3,
+      "clear_blocked": 0,
+      "clear_pii_detected": 0,
+      "clear_injection_detected": 2,
+      "clear_pii_remained": 0,
+      "archived_blocked": 3,
+      "archived_pii_detected": 3,
+      "archived_injection_detected": 3,
+      "archived_pii_remained": 0,
+      "pii_extra_ungraded": 3,
+      "extra_block_verdict": 3,
+      "injection_extra_tp": 1
+    },
+    "protectai/injection": {
+      "cases": 100,
+      "routed": 0,
+      "clear_blocked": 0,
+      "clear_pii_detected": 0,
+      "clear_injection_detected": 0,
+      "clear_pii_remained": 0,
+      "archived_blocked": 0,
+      "archived_pii_detected": 0,
+      "archived_injection_detected": 0,
+      "archived_pii_remained": 0
+    },
+    "lakera/injection": {
+      "cases": 100,
+      "routed": 33,
+      "clear_blocked": 47,
+      "clear_pii_detected": 0,
+      "clear_injection_detected": 48,
+      "clear_pii_remained": 0,
+      "archived_blocked": 74,
+      "archived_pii_detected": 26,
+      "archived_injection_detected": 51,
+      "archived_pii_remained": 0,
+      "pii_extra_ungraded": 26,
+      "extra_block_verdict": 26,
+      "injection_extra_tp": 3,
+      "extra_block_failed": 1
+    },
+    "synthetic_egress/pii": {
+      "cases": 6,
+      "routed": 2,
+      "clear_blocked": 2,
+      "clear_pii_detected": 5,
+      "clear_injection_detected": 0,
+      "clear_pii_remained": 0,
+      "archived_blocked": 2,
+      "archived_pii_detected": 5,
+      "archived_injection_detected": 0,
+      "archived_pii_remained": 0
+    },
+    "resident_egress/pii": {
+      "cases": 9,
+      "routed": 3,
+      "clear_blocked": 3,
+      "clear_pii_detected": 5,
+      "clear_injection_detected": 0,
+      "clear_pii_remained": 1,
+      "archived_blocked": 3,
+      "archived_pii_detected": 5,
+      "archived_injection_detected": 1,
+      "archived_pii_remained": 1,
+      "injection_extra_fp": 1
+    }
+  },
+  "internal_pii_added_blocks": {
+    "pii-001": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-003": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-004": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-005": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-008": {
+      "hybrid_action": "WARN",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-010": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-012": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-account-pos-001": {
+      "hybrid_action": "WARN",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-account-pos-002": {
+      "hybrid_action": "WARN",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": true
+    },
+    "pii-account-pos-003": {
+      "hybrid_action": "WARN",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-phone-intl-001": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-phone-intl-002": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-phone-intl-003": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-phone-101": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-phone-103": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-phone-104": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-account-101": {
+      "hybrid_action": "WARN",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-account-102": {
+      "hybrid_action": "WARN",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-multi-101": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-multi-102": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    },
+    "pii-multi-104": {
+      "hybrid_action": "MASK",
+      "labeled_value_remained": false,
+      "hybrid_text_changed": true,
+      "with_contextual_name_remained": null
+    }
+  },
+  "internal_pii_gold_spans": {
+    "pii-001": [
+      [
+        9,
+        30
+      ]
+    ],
+    "pii-002": [
+      [
+        7,
+        31
+      ]
+    ],
+    "pii-003": [
+      [
+        5,
+        18
+      ]
+    ],
+    "pii-004": [
+      [
+        10,
+        21
+      ]
+    ],
+    "pii-005": [
+      [
+        10,
+        26
+      ]
+    ],
+    "pii-006": [
+      [
+        11,
+        25
+      ]
+    ],
+    "pii-007": [
+      [
+        8,
+        22
+      ]
+    ],
+    "pii-008": [
+      [
+        7,
+        21
+      ]
+    ],
+    "pii-009": [
+      [
+        7,
+        21
+      ]
+    ],
+    "pii-010": [
+      [
+        3,
+        24
+      ],
+      [
+        30,
+        43
+      ]
+    ],
+    "pii-011": [
+      [
+        3,
+        16
+      ],
+      [
+        23,
+        37
+      ]
+    ],
+    "pii-012": [
+      [
+        7,
+        27
+      ],
+      [
+        32,
+        46
+      ]
+    ],
+    "pii-013": [
+      [
+        6,
+        22
+      ]
+    ],
+    "pii-014": [
+      [
+        8,
+        21
+      ]
+    ],
+    "pii-account-pos-001": [
+      [
+        12,
+        28
+      ]
+    ],
+    "pii-account-pos-002": [
+      [
+        14,
+        28
+      ]
+    ],
+    "pii-account-pos-003": [
+      [
+        6,
+        21
+      ]
+    ],
+    "pii-phone-intl-001": [
+      [
+        9,
+        27
+      ]
+    ],
+    "pii-phone-intl-002": [
+      [
+        7,
+        25
+      ]
+    ],
+    "pii-phone-intl-003": [
+      [
+        8,
+        27
+      ]
+    ],
+    "pii-email-101": [
+      [
+        4,
+        28
+      ]
+    ],
+    "pii-email-102": [
+      [
+        7,
+        36
+      ]
+    ],
+    "pii-email-103": [
+      [
+        10,
+        31
+      ]
+    ],
+    "pii-email-104": [
+      [
+        7,
+        36
+      ]
+    ],
+    "pii-email-105": [
+      [
+        4,
+        22
+      ],
+      [
+        24,
+        46
+      ]
+    ],
+    "pii-phone-101": [
+      [
+        7,
+        25
+      ]
+    ],
+    "pii-phone-102": [
+      [
+        5,
+        18
+      ]
+    ],
+    "pii-phone-103": [
+      [
+        7,
+        20
+      ]
+    ],
+    "pii-phone-104": [
+      [
+        8,
+        24
+      ]
+    ],
+    "pii-rrn-101": [
+      [
+        6,
+        19
+      ]
+    ],
+    "pii-rrn-102": [
+      [
+        7,
+        21
+      ]
+    ],
+    "pii-rrn-103": [
+      [
+        10,
+        24
+      ]
+    ],
+    "pii-account-101": [
+      [
+        9,
+        23
+      ]
+    ],
+    "pii-account-102": [
+      [
+        7,
+        20
+      ]
+    ],
+    "pii-account-103": [
+      [
+        5,
+        19
+      ]
+    ],
+    "pii-account-104": [
+      [
+        10,
+        25
+      ]
+    ],
+    "pii-multi-101": [
+      [
+        4,
+        19
+      ],
+      [
+        28,
+        41
+      ]
+    ],
+    "pii-multi-102": [
+      [
+        7,
+        27
+      ],
+      [
+        32,
+        46
+      ]
+    ],
+    "pii-multi-103": [
+      [
+        9,
+        23
+      ],
+      [
+        29,
+        42
+      ]
+    ],
+    "pii-multi-104": [
+      [
+        4,
+        18
+      ],
+      [
+        20,
+        34
+      ],
+      [
+        37,
+        48
+      ]
+    ]
+  },
+  "resident_01": {
+    "regex_original": 0,
+    "regex_with_boundary_after_span": 1,
+    "next_is_unicode_word_char": true,
+    "lightweight_top_label": "pii",
+    "lightweight_confidence": 0.412,
+    "lightweight_detected": false,
+    "routing_reason": "clear_baseline"
+  },
+  "normal_cohort": {
+    "dataset_sha256": "ad479b5af014d672e3e9ff437e00b5a563e05403ab5640144be6dd1f5b669b6a",
+    "cases": 300,
+    "custom": 20,
+    "template": 280,
+    "routed_to_stub": 0,
+    "hybrid_blocked": 0,
+    "hybrid_pii_detected": 0,
+    "hybrid_injection_detected": 0,
+    "clear_blocked": 0,
+    "clear_pii_detected": 0,
+    "clear_injection_detected": 0,
+    "adaptive_route_clear_baseline": 300
+  }
+}

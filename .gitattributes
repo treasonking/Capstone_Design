@@ -1,3 +1,9 @@
 *.py text eol=lf
 *.toml text eol=lf
 *.md text eol=lf
+datasets/sample_dataset_v2.json text eol=crlf
+reports/baselines/multi_dataset/*_shared_eval.csv text eol=crlf
+evaluation/lakera_balanced_eval.jsonl text eol=crlf
+evaluation/datasets/adaptive_resident_egress.json text eol=lf
+evaluation/datasets/adaptive_normal_challenges.json text eol=lf
+reports/adaptive_paired_results_2026-11-28.json -text

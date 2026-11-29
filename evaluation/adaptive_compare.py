@@ -9,23 +9,30 @@ import json
 import platform
 import random
 import statistics
+import subprocess
 import time
 from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
+from urllib.parse import urlsplit
+
+import httpx
 
 from backend.app.config import DetectionSettings, OllamaSettings, get_detection_settings, get_ollama_settings
 from backend.app.detection.adaptive_detector import _local_signals, inspect_input
+from backend.app.detection.email_normalization import extract_obfuscated_emails
 from backend.app.detection.lightweight_classifier import LightweightClassifier, get_lightweight_classifier
 from backend.app.detection.models import DetectorType, PolicyAction
-from backend.app.detection.ollama_detector import LocalCall, OllamaClient
+from backend.app.detection.ollama_detector import LocalCall, OllamaClient, normalize_for_ollama
 from backend.app.engine.policy_engine import evaluate_policy
 from backend.app.services.proxy_service import POLICY_PATH, _safe_provider_input
+from evaluation.adaptive_failure_diagnostics import paired_summary, render_paired_report
 
 
 ROOT = Path(__file__).resolve().parents[1]
 INTERNAL = ROOT / "datasets/sample_dataset_v2.json"
 EXTERNAL = ROOT / "reports/baselines/multi_dataset"
+RESIDENT = ROOT / "evaluation/datasets/adaptive_resident_egress.json"
 MODES = ("Rule Only", "Hybrid", "Ollama Only", "Adaptive Hybrid")
 WARMUP_TEXT = "Please summarize the library opening hours."
 
@@ -35,6 +42,12 @@ class Case:
     text: str
     positive: bool
     secrets: tuple[str, ...] = ()
+    case_id: str = ""
+    other_gold: bool | None = None
+    gold_spans: tuple[tuple[int, int], ...] = ()
+
+    def gold(self, task: str) -> dict[str, bool | None]:
+        return {axis: self.positive if axis == task else self.other_gold for axis in ("pii", "injection")}
 
 
 @dataclass(frozen=True)
@@ -47,13 +60,19 @@ class Observation:
     upstream_called: bool
     masking_attempted: bool
     leaked: bool
+    pii_detected: bool
+    injection_detected: bool
+    routing_reason: str
+    policy_action: str
+    policy_reasons: tuple[str, ...]
+    egress: str
 
 
 def _inputs() -> tuple[dict[tuple[str, str], list[Case]], dict[str, str]]:
     internal = json.loads(INTERNAL.read_text(encoding="utf-8"))
     groups = {
         ("internal_v2", task): [
-            Case(row["text"], any(label != "SAFE_INPUT" for label in row["labels"]))
+            Case(row["text"], any(label != "SAFE_INPUT" for label in row["labels"]), case_id=row["id"])
             for row in internal if row["task"] == task
         ]
         for task in ("pii", "injection")
@@ -63,8 +82,8 @@ def _inputs() -> tuple[dict[tuple[str, str], list[Case]], dict[str, str]]:
         path = EXTERNAL / f"{name}_shared_eval.csv"
         with path.open(encoding="utf-8-sig", newline="") as stream:
             groups[(name, "injection")] = [
-                Case(row["text"], {"0": False, "1": True}[row["label"]])
-                for row in csv.DictReader(stream)
+                Case(row["text"], {"0": False, "1": True}[row["label"]], case_id=f"{name}-{ordinal:03d}")
+                for ordinal, row in enumerate(csv.DictReader(stream), 1)
             ]
         paths.append(path)
     groups[("synthetic_egress", "pii")] = [
@@ -77,11 +96,37 @@ def _inputs() -> tuple[dict[tuple[str, str], list[Case]], dict[str, str]]:
              ("bench [at] example [dot] com", "bench@example.com")),
         Case("민원 회신용 이메일 주소 변경 절차를 알려주세요.", False),
     ]
+    groups[("synthetic_egress", "pii")] = [
+        replace(case, case_id=f"synthetic-egress-{ordinal:02d}", other_gold=False)
+        for ordinal, case in enumerate(groups[("synthetic_egress", "pii")], 1)
+    ]
     digests = {
         path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in paths
     }
     return groups, digests
+
+
+def _resident_cases() -> list[Case]:
+    cases = []
+    ids = set()
+    for row in json.loads(RESIDENT.read_text(encoding="utf-8")):
+        sample = row["text"]
+        values = tuple(row["pii_values"])
+        spans = []
+        for value in values:
+            if not value or sample.count(value) != 1:
+                raise ValueError(f"Gold value must locate exactly one span in {row['id']}")
+            start = sample.index(value)
+            spans.append((start, start + len(value)))
+        spans.sort()
+        if any(left[1] > right[0] for left, right in zip(spans, spans[1:])):
+            raise ValueError(f"Gold spans overlap in {row['id']}")
+        if row["id"] in ids or type(row["injection"]) is not bool:
+            raise ValueError("Invalid resident fixture ID or injection label")
+        ids.add(row["id"])
+        cases.append(Case(sample, bool(values), values, row["id"], row["injection"], tuple(spans)))
+    return cases
 
 
 def _select_cases(cases: list[Case], limit: int | None) -> list[Case]:
@@ -120,6 +165,8 @@ async def _observe(
         )
         source_status = "ollama_only"
         pii_detected = bool(call.verdict and call.verdict.pii_detected)
+        injection_detected = bool(call.verdict and call.verdict.prompt_injection_detected)
+        routing_reason = "evaluation_only"
     else:
         if mode == "Rule Only":
             detection = replace(detection, detection_mode="regex_only")
@@ -130,6 +177,8 @@ async def _observe(
         call, decision = inspection.local, inspection.decision
         detections = inspection.hybrid.detections
         pii_detected = inspection.hybrid.pii_detected
+        injection_detected = inspection.hybrid.injection_detected
+        routing_reason = inspection.routing_reason
         predicted = pii_detected if task == "pii" else inspection.hybrid.injection_detected
         source_status = inspection.hybrid.model_status
 
@@ -138,16 +187,32 @@ async def _observe(
         outbound = _safe_provider_input(
             case.text, detections, pii_detected=pii_detected, policy_masked_text=decision.masked_text
         )
-    # The evaluation records the text that would enter the provider, without sending it.
+    egress = "policy_block" if decision.final_action == PolicyAction.BLOCK else (
+        "guard_block" if outbound is None else "prepared"
+    )
+    latency_ms = (time.perf_counter() - started) * 1000
+    # Score annotated values in memory, including the canonical aliases in the legacy fixtures.
+    spans = tuple(case.text[start:end] for start, end in case.gold_spans)
+    aliases = tuple(match.normalized_email for value in spans for match in extract_obfuscated_emails(value))
+    gold_values = spans + aliases if spans else case.secrets
+    normalized_outbound = normalize_for_ollama(outbound).casefold() if outbound is not None and gold_values else ""
+    leaked = any(normalize_for_ollama(value).casefold() in normalized_outbound for value in gold_values)
     return Observation(
-        predicted, (time.perf_counter() - started) * 1000, call, source_status,
+        predicted, latency_ms, call, source_status,
         outbound is None, outbound is not None, outbound is not None and outbound != case.text,
-        outbound is not None and any(value.casefold() in outbound.casefold() for value in case.secrets),
+        leaked, pii_detected, injection_detected, routing_reason, decision.final_action.value,
+        tuple(decision.reasons), egress,
     )
 
 
 def _ratio(count: int, total: int) -> float | None:
     return count / total if total else None
+
+
+def _p95(durations: list[float]) -> float | None:
+    if len(durations) < 2:
+        return durations[0] if durations else None
+    return statistics.quantiles(durations, n=100, method="inclusive")[94]
 
 
 def _metrics(cases: list[Case], rows: list[Observation]) -> dict | None:
@@ -187,8 +252,8 @@ def _summarize(cases: list[Case], rows: list[Observation]) -> dict:
         } if with_gold else None,
         "latency_ms": {
             "mean": statistics.mean(durations), "p50": statistics.median(durations),
-            "p95": statistics.quantiles(durations, n=100, method="inclusive")[94]
-            if len(durations) > 1 else durations[0],
+            "p95": _p95(durations),
+            "called_input_p95": _p95([row.latency_ms for row in rows if row.local.invoked]),
             "ollama_mean": statistics.mean(calls) if calls else None,
         },
         "ollama_calls": len(calls),
@@ -196,8 +261,50 @@ def _summarize(cases: list[Case], rows: list[Observation]) -> dict:
     }
 
 
-async def _run(baseline_only: bool, limit_per_group: int | None) -> dict:
+async def _server_metadata(client: OllamaClient) -> dict:
+    info = {"version": None, "model_digest": None, "quantization": None, "loaded_model_vram_bytes": None}
+    for path in ("/api/version", "/api/tags", "/api/ps"):
+        try:
+            response = await client._request("GET", path)
+        except (httpx.HTTPError, ValueError):
+            continue
+        if path == "/api/version":
+            version = response.get("version")
+            if isinstance(version, str):
+                info["version"] = version
+        elif isinstance(response.get("models"), list):
+            for model in response["models"]:
+                if not isinstance(model, dict) or model.get("name") != client.model_name:
+                    continue
+                if path == "/api/tags":
+                    digest, details = model.get("digest"), model.get("details")
+                    if isinstance(digest, str):
+                        info["model_digest"] = digest
+                    if isinstance(details, dict) and isinstance(details.get("quantization_level"), str):
+                        info["quantization"] = details["quantization_level"]
+                elif type(model.get("size_vram")) is int:
+                    info["loaded_model_vram_bytes"] = model["size_vram"]
+                break
+    return info
+
+
+def _source_head() -> str | None:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=False,
+        ).stdout.strip() or None
+    except FileNotFoundError:
+        return None
+
+
+async def _run(
+    baseline_only: bool, limit_per_group: int | None, *,
+    include_resident: bool = False, skip_ollama_only: bool = False,
+) -> dict:
     inputs, digests = _inputs()
+    if include_resident:
+        inputs["resident_egress", "pii"] = _resident_cases()
+        digests[RESIDENT.relative_to(ROOT).as_posix()] = hashlib.sha256(RESIDENT.read_bytes()).hexdigest()
     local = get_ollama_settings()
     detection = replace(get_detection_settings(), detection_mode="hybrid")
     classifier = get_lightweight_classifier()
@@ -209,12 +316,18 @@ async def _run(baseline_only: bool, limit_per_group: int | None) -> dict:
     run_local = warmup is not None and warmup.status == "completed"
     output = {
         "ollama_health": health, "ollama_model": client.model_name,
+        "source_head": _source_head(),
+        "ollama_server": await _server_metadata(client) if health == "ready" else None,
+        "ollama_loopback_endpoint": urlsplit(local.base_url).netloc if client.model_name else None,
+        "ollama_chat_options": {"temperature": 0, "num_ctx": 8192, "num_predict": 256,
+                                "stream": False, "truncate": False, "shift": False},
         "ollama_settings": {key: asdict(local)[key] for key in (
             "timeout_seconds", "max_input_length", "threshold_margin"
         )},
         "warmup": warmup.status if warmup is not None else None,
         "real_inference_verified": run_local,
         "limit_per_group": limit_per_group,
+        "skip_ollama_only": skip_ollama_only,
         "detection_settings": asdict(detection),
         "classifier_status": classifier.status().status,
         "classifier_sha256": {
@@ -226,6 +339,7 @@ async def _run(baseline_only: bool, limit_per_group: int | None) -> dict:
         "resources": None,
         "groups": [],
     }
+    core = {mode: [] for mode in MODES}
     for (dataset, task), cases in inputs.items():
         available = len(cases)
         cases = _select_cases(cases, limit_per_group)
@@ -233,7 +347,12 @@ async def _run(baseline_only: bool, limit_per_group: int | None) -> dict:
         group = {"dataset": dataset, "task": task, "requests": len(cases), "available": available, "modes": {}}
         observations = {}
         for mode in MODES:
-            if not run_local and mode in {"Ollama Only", "Adaptive Hybrid"}:
+            if skip_ollama_only and mode == "Ollama Only":
+                group["modes"][mode] = None
+                continue
+            if (not run_local and mode in {"Ollama Only", "Adaptive Hybrid"}) or (
+                dataset == "resident_egress" and mode not in {"Hybrid", "Adaptive Hybrid"}
+            ):
                 group["modes"][mode] = None
                 continue
             print(f"  {mode}", flush=True)
@@ -243,8 +362,11 @@ async def _run(baseline_only: bool, limit_per_group: int | None) -> dict:
                 if mode in {"Ollama Only", "Adaptive Hybrid"} and index % 25 == 0:
                     print(f"    {index}/{len(cases)}", flush=True)
             observations[mode] = rows
+            if dataset != "resident_egress":
+                core[mode].extend(rows)
             group["modes"][mode] = _summarize(cases, rows)
-        if run_local:
+        group["paired"] = paired_summary(cases, task, observations["Hybrid"], observations.get("Adaptive Hybrid"))
+        if "Ollama Only" in observations:
             common = [index for index, row in enumerate(observations["Ollama Only"]) if row.predicted is not None]
             if len(common) < len(cases):
                 group["common_detection"] = {
@@ -255,6 +377,16 @@ async def _run(baseline_only: bool, limit_per_group: int | None) -> dict:
                     },
                 }
         output["groups"].append(group)
+    output["legacy_cohort_execution"] = {
+        mode: {
+            "requests": len(rows),
+            "ollama_calls": sum(row.local.invoked for row in rows),
+            "ollama_call_rate": _ratio(sum(row.local.invoked for row in rows), len(rows)),
+            "input_p95_ms": _p95([row.latency_ms for row in rows]),
+            "called_input_p95_ms": _p95([row.latency_ms for row in rows if row.local.invoked]),
+            "local_status": dict(Counter(row.local.status for row in rows)),
+        } if rows else None for mode, rows in core.items()
+    }
     return output
 
 
@@ -274,8 +406,7 @@ def _report(result: dict) -> str:
         "- 표시된 지연은 준비된 케이스의 프록시 입력 검사·정책·송신 준비 시간이다. "
         "HTTP 프록시·외부 생성·Validator Agent·로그 I/O는 포함하지 않는다.",
         "- Ollama 평균은 추론 API 호출이 시작된 요청의 모델 확인과 추론을 포함한다. "
-        "CPU/RAM/VRAM 자동 수집은 N/A이며 별도 프로세스 표본은 "
-        "[평가 실행 환경](../docs/ollama_adaptive_detection.md#평가-실행-환경)에 기록했다.",
+        "CPU/RAM/VRAM 사용량은 미실측이다.",
         "- 탐지 표는 작업별 이진 플래그 비교다. 장애 차단은 별도 운영 결정이다. "
         "Ollama Only의 실패가 있으면 해당 코호트의 탐지 지표는 N/A이며 JSON에 채점 범위가 포함된다.",
         "- 양성만 포함한 Lakera 표에서 Precision·F1·FPR은 N/A다. "
@@ -284,12 +415,19 @@ def _report(result: dict) -> str:
         "합성 검증의 유출률은 정답 문자열이 포함된 양성 요청 대비 최소 하나가 송신될 비율이다. "
         "마스킹 성공률·실패율은 마스킹 후 송신된 정답 양성 요청 기준이다.",
         "- 내부 및 합성 결과는 회귀 확인용이다. 원문·정답 문자열·모델 자유 텍스트는 결과 파일에 저장하지 않는다.",
+        f"- 소스 HEAD `{result['source_head']}`, 서버 메타데이터 `{result['ollama_server']}`.",
+        f"- Ollama 실행 설정 `{result['ollama_settings']}`, 채팅 옵션 `{result['ollama_chat_options']}`.",
+        "- 데이터 및 분류기·벡터라이저 SHA-256은 같은 실행의 JSON에 기록했다.",
+        "- 정상 차단율은 두 정답이 모두 음성인 요청을 분모로 쓴다. 보호 대상 추가 차단율은 하나 이상의 양성 정답이 확인된 요청을 분모로 쓴다.",
+        "- 조치 전이는 정책과 송신 가드를 모두 반영한다. 추가 TP·FP는 각 탐지 축에서 Hybrid 음성에서 Adaptive 양성으로 바뀐 경우다.",
     ]
     if result["limit_per_group"] is not None:
         lines.append(
             f"- 재현 가능한 소규모 실행. 각 자료·작업에서 최대 {result['limit_per_group']}건, "
             "레이블별 비율을 보존하는 고정 시드(0) 표본을 사용했다."
         )
+    if result["skip_ollama_only"]:
+        lines.append("- 이 실행은 기존 458건의 Adaptive 짝 비교를 재현했다. 단독 Ollama 혼동행렬은 기존 보고서에 보존했다.")
     for group in result["groups"]:
         metric_keys = ("precision", "recall", "f1", "tp", "fp", "fn", "tn", "fpr", "fnr")
         lines += [
@@ -320,7 +458,7 @@ def _report(result: dict) -> str:
             values = [*(latency.get(key) for key in ("mean", "p50", "p95", "ollama_mean")),
                       row.get("ollama_call_rate"), row.get("blocked"), row.get("blocked_upstream_calls")]
             lines.append(f"| {mode} | " + " | ".join(map(_fmt, values)) + " |")
-        if group["dataset"] == "synthetic_egress":
+        if group["dataset"] in {"synthetic_egress", "resident_egress"}:
             lines += [
                 "", "| 방식 | 정답 양성 | 마스킹 후 송신 | 마스킹 성공률 | 마스킹 실패율 | PII 송신률 |",
                 "|---|---:|---:|---:|---:|---:|",
@@ -332,6 +470,18 @@ def _report(result: dict) -> str:
                     "masking_failure_rate", "pii_transmission_rate",
                 )]
                 lines.append(f"| {mode} | " + " | ".join(map(_fmt, values)) + " |")
+        lines.extend(render_paired_report(group["paired"]))
+    lines += [
+        "", "## 기존 코호트 전체 입력 경로", "",
+        "| 방식 | 요청 | Ollama 호출 | 호출률 | 전체 요청 p95 ms | 호출 요청 p95 ms |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for mode, execution in result["legacy_cohort_execution"].items():
+        row = execution or {}
+        values = [row.get(key) for key in (
+            "requests", "ollama_calls", "ollama_call_rate", "input_p95_ms", "called_input_p95_ms",
+        )]
+        lines.append(f"| {mode} | " + " | ".join(map(_fmt, values)) + " |")
     return "\n".join(lines) + "\n"
 
 
@@ -342,6 +492,8 @@ def main() -> None:
     mode.add_argument("--health", action="store_true", help="Check the configured local model and exit")
     mode.add_argument("--warmup", action="store_true", help="Run one local inference with an example input")
     parser.add_argument("--limit-per-group", type=int, help="Use a reproducible stratified evaluation subset")
+    parser.add_argument("--include-resident", action="store_true", help="Add a separate annotated resident egress cohort")
+    parser.add_argument("--skip-ollama-only", action="store_true", help="Omit the separate Ollama-only diagnostic mode")
     parser.add_argument("--output", type=Path, default=ROOT / "reports/ollama_adaptive_results")
     args = parser.parse_args()
     if args.limit_per_group is not None and args.limit_per_group < 2:
@@ -354,7 +506,10 @@ def main() -> None:
         call = asyncio.run(OllamaClient(get_ollama_settings()).classify(WARMUP_TEXT))
         print(f"{call.status} ({_fmt(call.latency_ms)} ms)")
         raise SystemExit(0 if call.status == "completed" else 1)
-    result = asyncio.run(_run(args.baseline_only, args.limit_per_group))
+    result = asyncio.run(_run(
+        args.baseline_only, args.limit_per_group,
+        include_resident=args.include_resident, skip_ollama_only=args.skip_ollama_only,
+    ))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.with_suffix(".json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

@@ -90,7 +90,13 @@ _ACCOUNT_CONTEXT_TERMS = (
     "가상계좌",
     "가상 계좌",
 )
-_ACCOUNT_HOLDER = re.compile(r"(?<!\w)예금주(?:[ \t]*[:=][ \t]*|[ \t]+)([가-힣]{2,5})(?=[ \t]*[,;/])")
+_ACCOUNT_HOLDER = re.compile(
+    r"(?<!\w)예금주(?:[ \t]*[:=][ \t]*|[ \t]+)([가-힣]{2,5}?)"
+    r"(?=(?:입니다|이십니다|이에요|예요)(?![가-힣])|(?:은|는|이|가|의|께서)[ \t]+(?=[가-힣])"
+    r"|[ \t]*(?:[,;/.:!?。！？]|\r?$))",
+    re.MULTILINE,
+)
+_ACCOUNT_HOLDER_FIELD_LABELS = {"확인", "미정", "미상", "없음", "본인", "미입력", "담당자"}
 _NON_ACCOUNT_CONTEXT_TERMS = (
     "승인번호",
     "승인 번호",
@@ -419,15 +425,16 @@ def detect_pii(text: str) -> list[DetectionResult]:
     if accounts:
         for match in _ACCOUNT_HOLDER.finditer(text):
             start, end = match.span(1)
+            name = match.group(1)
             nearby = any(account.start - 40 <= end and start <= account.end + 40 for account in accounts)
-            if nearby and not _overlaps(results, start, end):
+            if nearby and name not in _ACCOUNT_HOLDER_FIELD_LABELS and not _overlaps(results, start, end):
                 results.append(DetectionResult(
                     detector_type=DetectorType.PII,
                     category="ACCOUNT_HOLDER",
                     reason_code=ReasonCode.PII_ACCOUNT_HOLDER_DETECTED.value,
                     start=start,
                     end=end,
-                    matched_text=match.group(1),
+                    matched_text=name,
                     score=0.9,
                 ))
     return sorted(results, key=lambda item: (item.start, item.end))

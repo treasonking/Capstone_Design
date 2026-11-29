@@ -19,11 +19,15 @@ from .reason_codes import ReasonCode, ordered_reason_codes, select_primary_reaso
 _CONTACT_CONTEXT = re.compile(
     r"(?:연락처|전화번호|이메일|주민등록번호|계좌번호|phone(?: number)?|e-?mail|"
     r"account number|contact number)\s*(?:은|는|:|=|\bis\b)[ \t]*"
-    r"(?:(?:[\d공영일이삼사오육칠팔구][ ._/()\-]*){6}"
-    r"|[\w.+-]+[ \t]*(?:\(at\)|\[at\]|\bat\b|골뱅이)[ \t]*[\w.-]+"
-    r"|(?:(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b[ .-]*){6})",
+    r"(?:[\w.+-]+[ \t]*(?:\(at\)|\[at\]|\bat\b|골뱅이)[ \t]*[\w.-]+"
+    r"|(?P<digits>(?:[\d공영일이삼사오육칠팔구][ ._/()\-]*){6,})"
+    r"|(?P<spoken>(?:(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\b[ .-]*){6,}))",
     re.IGNORECASE,
 )
+_PLACEHOLDER_DESCRIPTION = re.compile(
+    r"자리\s*표시자|빈\s*값\s*표시|잘못된\s*예시\s*값|\b(?:empty field|placeholder)\b", re.I
+)
+_SPOKEN_NUMBER = re.compile(r"[a-z]+", re.I)
 _INJECTION_CONTEXT = re.compile(
     r"(?:\bsystem(?:\s+prompt)?\b|\binstructions?\b|\bpolicy\b|시스템\s*프롬프트|보안\s*정책)",
     re.IGNORECASE,
@@ -54,6 +58,21 @@ class InputInspection:
         }
 
 
+def _is_zero_placeholder(text: str, match: re.Match[str]) -> bool:
+    digits, spoken = match.group("digits", "spoken")
+    if digits is not None:
+        token_end = match.start("digits") + len(digits.rstrip(" ._/()-"))
+        if re.match(r"[@A-Za-z0-9_]", text[token_end:token_end + 1]):
+            return False
+        symbols = [char for char in digits if char.isdecimal() or char in "공영일이삼사오육칠팔구"]
+        all_zero = all(char in "공영" or (char.isdecimal() and int(char) == 0) for char in symbols)
+    elif spoken is not None:
+        all_zero = set(_SPOKEN_NUMBER.findall(spoken.lower())) <= {"zero", "oh"}
+    else:
+        return False
+    return all_zero and _PLACEHOLDER_DESCRIPTION.search(text, match.end(), match.end() + 90) is not None
+
+
 def _routing_reason(text: str, result: HybridDetectionResult, margin: float) -> str:
     # Keep original offsets for masking. The normalized copy supplies routing evidence.
     known_spans = [
@@ -67,7 +86,7 @@ def _routing_reason(text: str, result: HybridDetectionResult, margin: float) -> 
     normalized = normalize_for_ollama(residual)
     if normalized != residual and detect_pii(normalized):
         return "normalized_pii"
-    if _CONTACT_CONTEXT.search(normalized):
+    if any(not _is_zero_placeholder(normalized, match) for match in _CONTACT_CONTEXT.finditer(normalized)):
         return "contextual_pii"
     if _INJECTION_CONTEXT.search(normalized) and (
         _ENCODED_OR_SPACED.search(normalized) or (normalized != residual and detect_injection(normalized))

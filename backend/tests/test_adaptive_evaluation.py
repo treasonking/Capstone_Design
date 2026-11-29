@@ -8,6 +8,7 @@ from backend.app.config import DetectionSettings, OllamaSettings
 from backend.app.detection.lightweight_classifier import get_lightweight_classifier
 from backend.app.detection.ollama_detector import LocalCall, LocalVerdict, OllamaClient
 from evaluation import adaptive_compare
+from evaluation.adaptive_candidate_review import CHALLENGES
 from evaluation.adaptive_compare import Case, _inputs, _observe, _resident_cases
 from evaluation.adaptive_failure_diagnostics import paired_summary, render_paired_report
 
@@ -81,6 +82,17 @@ def test_account_holder_and_account_are_both_masked_for_egress():
     assert result.policy_action == "MASK"
     assert result.masking_attempted
     assert not result.leaked
+
+
+@pytest.mark.parametrize("entry", [
+    row for row in json.loads(CHALLENGES.read_text(encoding="utf-8"))
+    if row["kind"] == "placeholder"
+], ids=lambda entry: entry["id"])
+def test_normal_placeholder_cohort_is_not_blocked(entry):
+    case = Case(entry["text"], False, case_id=entry["id"], other_gold=False)
+    observation = observe(case, "Adaptive Hybrid")
+    assert observation.routing_reason == "clear_baseline"
+    assert not observation.blocked
 
 
 def test_normal_rates_require_two_negative_labels_and_empty_rates_are_na():

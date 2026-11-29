@@ -1,6 +1,5 @@
 """Recheck archived adaptive decisions with a CLEAR control and independent PII spans."""
 
-import asyncio
 from collections import Counter
 from dataclasses import replace
 import hashlib
@@ -206,4 +205,8 @@ async def check():
 
 
 if __name__ == "__main__":
-    asyncio.run(check())
+    raise SystemExit(
+        "This replay uses the archived policy. Check out d4472595c007c09942510d11e3d7727730bc44f5 "
+        "and run python -m evaluation.adaptive_followup there. "
+        "For the current policy, run python -m evaluation.adaptive_candidate_review --output <path>."
+    )

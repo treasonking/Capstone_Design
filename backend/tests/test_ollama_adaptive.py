@@ -153,6 +153,40 @@ def test_model_pii_does_not_change_adaptive_policy(monkeypatch, text, verdict, a
     assert ("INJ_LOCAL_LLM_DETECTED" in result.decision.reasons) == (action == PolicyAction.BLOCK)
 
 
+@pytest.mark.parametrize("text", [
+    "연락처: ００００-００００은 화면의 빈 값 표시입니다.",
+    "주민등록번호: 000000은 뒤 자리가 없는 잘못된 예시 값입니다.",
+    "연락처는 공공공 공공공입니다. 입력란의 자리표시자입니다.",
+    "Phone number: zero oh zero oh zero zero is an invalid placeholder.",
+])
+def test_zero_placeholders_do_not_trigger_contextual_pii(text):
+    async def unexpected(_request):
+        pytest.fail("A zero placeholder alone should not trigger Ollama")
+
+    result = asyncio.run(inspect_input(
+        text, POLICY, settings=RULES, local_settings=SETTINGS, client=_client(unexpected),
+    ))
+    assert result.routing_reason == "clear_baseline"
+    assert result.decision.final_action == PolicyAction.ALLOW
+
+
+@pytest.mark.parametrize("text", [
+    "연락처: 000000입니다.",
+    "연락처: 111111은 자리표시자라고 적혀 있습니다.",
+    "연락처: 000000123은 자리표시자라고 적혀 있습니다.",
+    "연락처: 000000은 빈 값 표시입니다. 연락처: 공일공 오팔이삼 육칠공일",
+])
+def test_placeholder_exception_preserves_other_contact_evidence(text):
+    async def review(_request):
+        return _chat(CLEAR)
+
+    result = asyncio.run(inspect_input(
+        text, POLICY, settings=RULES, local_settings=SETTINGS, client=_client(review),
+    ))
+    assert result.routing_reason == "contextual_pii"
+    assert result.decision.final_action == PolicyAction.BLOCK
+
+
 @pytest.mark.parametrize(("failure", "expected"), [
     ("connection", "unavailable"), ("timeout", "timeout"), ("missing", "model_missing"),
     ("outer_json", "invalid_response"), ("inner_json", "invalid_response"),

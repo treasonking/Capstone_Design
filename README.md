@@ -633,7 +633,9 @@ python -m evaluation.adaptive_compare
 
 비활성화하려면 `OLLAMA_ENABLED=false`로 프록시를 재시작합니다. 설정, Windows 배포 범위, 평가 절차는 [적응형 입력 탐지 문서](docs/ollama_adaptive_detection.md)에 있습니다. 새 평가는 기본적으로 `reports/ollama_adaptive_current.{md,json}`에 기록됩니다. [11월 19일 보고서](reports/ollama_adaptive_results.md) · [원본 JSON](reports/ollama_adaptive_results.json)
 
-2026-11-19 Windows에서 변경 전 정책과 `qwen2.5:1.5b`로 평가했습니다. 당시 Adaptive Hybrid는 전체 평가 요청 중 70/458건(15.3%)에서 Ollama를 호출했습니다. [현행 정책 재생과 업무형 정상 평가](reports/adaptive_candidate_results_2026-11-29.json)
+2026-11-19 Windows에서 변경 전 정책과 `qwen2.5:1.5b`로 평가했습니다. 당시 Adaptive Hybrid는 전체 평가 요청 중 70/458건(15.3%)에서 Ollama를 호출했습니다. [현행 정책 요약과 업무형 정상 평가](reports/ollama_followup_2026-11-29.md#현행-정책-요약)
+
+기존 clone에서 보존된 평가 자료의 SHA-256이 다르면 최신 `.gitattributes`가 적용된 새 worktree에서 재현하세요. 새 체크아웃에서 평가 입력의 CRLF/LF 설정이 적용됩니다. [정책 버전별 재현 절차](reports/ollama_followup_2026-11-29.md#재현-근거)
 
 - **인젝션 공개 부분집합** — 기존 Hybrid 대비 deepset F1은 0.087에서 0.128로, 양성 표본만 사용한 Lakera Recall은 0.480에서 0.510으로 높아졌습니다. ProtectAI에서는 적응형 호출이 0/100건이었고 두 방식의 Recall은 모두 0.000이었습니다.
 - **내부 회귀** — 기존 Hybrid와 Adaptive Hybrid의 PII F1은 0.988, 인젝션 F1은 1.000으로 각각 같았습니다.

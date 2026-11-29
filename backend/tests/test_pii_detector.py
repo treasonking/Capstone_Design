@@ -97,15 +97,27 @@ def test_account_with_bank_context_detected() -> None:
     assert ReasonCode.PII_ACCOUNT_DETECTED.value in reason_codes
 
 
-def test_account_holder_requires_nearby_confirmed_account() -> None:
+@pytest.mark.parametrize("holder", [
+    "예금주:{name}, 계좌번호 110-123-456789",
+    "예금주 {name}입니다. 계좌번호 110-123-456789",
+    "계좌번호 110-123-456789 / 예금주: {name}",
+    "예금주 {name}은 계좌번호 110-123-456789의 명의자입니다.",
+    "계좌번호 110-123-456789\n예금주: {name}\n접수 완료",
+])
+def test_account_holder_requires_nearby_confirmed_account(holder: str) -> None:
     name = "테스트"
-    text = f"예금주:{name}, 계좌번호 110-123-456789"
+    text = holder.format(name=name)
     matches = [
         item for item in detect_pii(text)
         if item.reason_code == ReasonCode.PII_ACCOUNT_HOLDER_DETECTED.value
     ]
     assert [text[item.start:item.end] for item in matches] == [name]
     assert not detect_pii(f"예금주: {name}, 입력 예시입니다.")
+
+
+def test_account_holder_field_status_is_not_a_name() -> None:
+    matches = detect_pii("계좌번호 110-123-456789, 예금주: 미정입니다.")
+    assert {item.reason_code for item in matches} == {ReasonCode.PII_ACCOUNT_DETECTED.value}
 
 
 def test_detect_pii_korean_address_variants() -> None:

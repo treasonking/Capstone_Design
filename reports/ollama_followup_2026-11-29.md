@@ -1,5 +1,23 @@
 # Ollama와 라우터의 기여도 후속 검증
 
+## 현행 정책 요약
+
+| 검증 지표 | 자리표시자 수정 전 | 현행 |
+|---|---:|---:|
+| 애매한 정상 요청 최종 차단 | 7/24 | **0/24** |
+| 자리표시자 요청 최종 차단 | 7/8 | **0/8** |
+| 애매한 정상 요청의 실제 Ollama 호출 | 9/24 | 2/24 |
+| 호출된 정상 요청의 Ollama PII 오탐 | 9/9 | 2/2 |
+| 기존 458건 최종 차단, 저장 판정 재생 | 106 | 106 |
+| 기존 458건 Hybrid 대비 추가 인젝션 TP, 저장 판정 재생 | 4 | 4 |
+| 가상 민원 PII 양성의 송신 준비 잔존, 저장 판정 재생 | 0/6 | 0/6 |
+
+현행 라우터는 값이 모두 0이고 가까운 문맥에 명시적인 자리표시자 설명이 있을 때만 해당 문맥 신호를 제외한다. 0 이외의 반복 숫자와 같은 요청의 다른 개인정보 값은 기존 방식으로 검사한다. 실제 Ollama로 검사한 정상 2건은 모두 PII 오탐이었으나, 현행 정책은 이 모델의 PII 판정을 차단에 사용하지 않아 통과했다. 같은 모델과 런타임에서 실행했으며, 위 수치는 고정 표본 결과다. [수정 전 JSON](adaptive_candidate_results_2026-11-29.json) · [현행 JSON](adaptive_candidate_router_results_2026-11-29.json)
+
+예금주 마스킹은 이제 쉼표 외에 문장 끝, 일부 조사, `입니다` 같은 종결형을 처리한다. 검출된 계좌번호 근처에 명시된 2~5자 한글 이름이 범위다. 공백이 있는 이름이나 다른 언어 이름은 별도 검증이 필요하다.
+
+## 과거 정책의 기준 수치
+
 - **기존 458건에서 추가 차단은 62건, 인젝션 추가 탐지는 4건이었다.** Ollama 응답을 `CLEAR/CLEAR`로 고정해 비교하니 추가 차단 중 2건은 라우터 규칙, 59건은 저장된 유효 판정, 1건은 타임아웃에 따른 차단으로 설명됐다.
 - **합성·가상 민원에서 PII 잔존은 6/11건에서 1/11건으로 줄었다.** 보호된 5건은 `CLEAR/CLEAR` 대조군에서도 모두 차단됐다. 이 5건에서는 라우터 규칙만으로 보호 결과가 재현됐다.
 - **11월 28일 Vulkan 실행에서 입력 경로 p95는 전체 458건 4.15초, Ollama를 호출한 70건 6.28초였다.** 11월 19일 CUDA 기록은 코호트별 p95를 제공한다.
@@ -57,7 +75,7 @@ Vulkan 실행에서 호출 요청 70건만 모은 p95는 6,284 ms이며 타임�
 - [CLEAR 대조와 내부 PII 위치 레이블](ollama_followup_results_2026-11-29.json)은 기존 평가 458건, 가상 민원 9건, 업무형 정상 300건의 비교 자료다. `internal_pii_gold_spans`는 원문 기준 시작 포함·끝 제외 위치이며, 예금주 이름의 추가 채점은 별도로 기록했다.
 - 후속 결과에는 입력 원문이나 PII 값 대신 사례 ID, 구조화 레이블 위치, 판정 및 집계만 기록했다. 송신 준비는 로컬 메모리에서 검사했다.
 
-과거 평가 코드와 자료는 [재현 커밋 `d447259`](https://github.com/treasonking/Capstone_Design/commit/d4472595c007c09942510d11e3d7727730bc44f5)에 있다. 다음 명령은 별도 체크아웃에서 실행한다.
+과거 평가 코드와 자료는 [재현 커밋 `d447259`](https://github.com/treasonking/Capstone_Design/commit/d4472595c007c09942510d11e3d7727730bc44f5)에 있다. 과거 정책을 검증하는 `adaptive_followup`은 이 커밋에서 실행한다. 기존 clone에서 줄바꿈 때문에 해시가 다르면 아래처럼 새 worktree를 만든다. 새 체크아웃에 `.gitattributes`의 CRLF/LF 설정이 적용된다.
 
 ```powershell
 git worktree add --detach ../capstone-eval-archive d4472595c007c09942510d11e3d7727730bc44f5
@@ -68,13 +86,15 @@ python -m evaluation.adaptive_compare --include-resident --skip-ollama-only --ou
 
 `adaptive_followup`은 저장된 판정과 CLEAR 대조군을 재생한다. `adaptive_compare`는 준비된 로컬 Ollama에서 새로 측정하며 버전·장치·타임아웃에 따라 실행 결과가 달라질 수 있다.
 
-## 현재 정책과 애매한 정상 요청
+## Ollama PII 판정 제외 당시의 정책 비교
 
 운영에서는 Ollama의 PII 판정을 최종 조치에 반영하지 않는다. 검증된 인젝션 판정, 검사 실패 시 차단, 기존 PII 탐지와 라우터의 독립 PII 증거는 적용한다. 이메일의 한글 조사 경계를 수정했고, 검출된 계좌번호 근처에서 명시적으로 표기된 예금주 이름도 마스킹한다.
 
 11월 28일 판정 재생에서 기존 458건의 차단은 **160건 → 106건**, 인젝션 TP는 **108건 유지**로 집계됐다. Hybrid 대비 인젝션 추가 탐지도 **4건 유지**됐다. 가상 민원의 PII 잔존은 **1/6 → 0/6**이고, `resident-01`은 이메일 마스킹 후 송신 준비가 가능했다. 추가 채점한 예금주 사례도 이름과 계좌번호 전체가 남지 않았다. PII 정답이 없는 외부 코호트에서 줄어든 차단의 정당성은 미채점이다.
 
-[업무형 정상 24건](../evaluation/datasets/adaptive_normal_challenges.json) 중 9건을 실제 Ollama에서 검사했다. 9건 모두 원시 PII 오탐, 인젝션 오탐은 0건이었다. 현행 정책의 최종 차단 7건은 `CLEAR/CLEAR` 대조군에서도 동일했다. 일곱 건은 양식의 자리표시자와 실제 연락처·계좌번호를 구분하지 못한 문맥 규칙의 오탐이다. Hybrid는 이 코호트에서 0/24건을 차단했다. [현행 정책 재생과 정상 코호트 실측 JSON](adaptive_candidate_results_2026-11-29.json)
+[업무형 정상 24건](../evaluation/datasets/adaptive_normal_challenges.json) 중 이전 라우터가 전달한 9건을 실제 Ollama에서 검사했다. 그중 9건에서 원시 PII 오탐, 0건에서 인젝션 오탐이 나왔다. 당시 최종 차단 7건은 `CLEAR/CLEAR` 대조군에서도 동일했다. 일곱 건은 양식의 자리표시자를 실제 연락처·계좌번호로 잘못 판단한 문맥 규칙에서 발생했다. Hybrid는 0/24건을 차단했다. [자리표시자 수정 전 실측 JSON](adaptive_candidate_results_2026-11-29.json)
+
+현행 정책의 저장 판정을 재생하고 정상 요청을 새로 실측하려면 최신 브랜치에서 실행한다.
 
 ```powershell
 python -m evaluation.adaptive_candidate_review --live-normal --output reports/adaptive_candidate_replay.json

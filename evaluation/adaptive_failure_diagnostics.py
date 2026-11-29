@@ -47,11 +47,9 @@ def _decision(row: Observation) -> dict:
     }
 
 
-def _block_signals(hybrid: Observation, adaptive: Observation) -> list[str]:
+def _block_signals(adaptive: Observation) -> list[str]:
     verdict = adaptive.local.verdict
     signals = []
-    if verdict and verdict.pii_detected:
-        signals.append("ollama_pii_on_existing_signal" if hybrid.pii_detected else "ollama_pii_new_signal")
     if adaptive.routing_reason in {"contextual_pii", "normalized_pii"}:
         signals.append("routing_added_pii")
     if verdict and verdict.prompt_injection_detected:
@@ -64,7 +62,7 @@ def _block_signals(hybrid: Observation, adaptive: Observation) -> list[str]:
 
 
 def _gold_outcome(case: Case, row: Observation) -> str | None:
-    if not case.secrets:
+    if not (case.secrets or case.gold_spans):
         return None
     if row.blocked:
         return "blocked"
@@ -91,7 +89,7 @@ def paired_summary(
             "adaptive": _decision(after) if after is not None else None,
             "hybrid_gold_egress": _gold_outcome(case, before),
             "adaptive_gold_egress": _gold_outcome(case, after) if after is not None else None,
-            "added_block_signals": _block_signals(before, after)
+            "added_block_signals": _block_signals(after)
             if after is not None and after.blocked and not before.blocked else [],
         })
 

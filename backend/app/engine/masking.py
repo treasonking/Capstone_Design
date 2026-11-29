@@ -71,6 +71,8 @@ def _mask_by_reason(reason_code: str, value: str) -> str:
         return _mask_rrn(value)
     if reason_code == ReasonCode.PII_ACCOUNT_DETECTED.value:
         return _mask_account(value)
+    if reason_code == ReasonCode.PII_ACCOUNT_HOLDER_DETECTED.value:
+        return "*" * len(value)
     return value
 
 

@@ -53,5 +53,29 @@ Vulkan 실행에서 호출 요청 70건만 모은 p95는 6,284 ms이며 타임�
 
 ## 재현 근거
 
-- 11월 28일 로컬 짝비교 JSON `adaptive_paired_results_2026-11-28.json`의 SHA-256은 `42f7a62eff0b6b1f0ee61a0cd98127ca174c9059f08d2be28f94e37f66f387f9`이다. 기존 평가 458건, 가상 민원 9건, 업무형 정상 300건을 대조했다.
+- [11월 28일 원본 짝비교 JSON](adaptive_paired_results_2026-11-28.json)의 SHA-256은 `42f7a62eff0b6b1f0ee61a0cd98127ca174c9059f08d2be28f94e37f66f387f9`이다. [당일 해설](adaptive_paired_review_2026-11-28.md)과 [가상 민원 9건](../evaluation/datasets/adaptive_resident_egress.json)을 함께 보존했다.
+- [CLEAR 대조와 내부 PII 위치 레이블](ollama_followup_results_2026-11-29.json)은 기존 평가 458건, 가상 민원 9건, 업무형 정상 300건의 비교 자료다. `internal_pii_gold_spans`는 원문 기준 시작 포함·끝 제외 위치이며, 예금주 이름의 추가 채점은 별도로 기록했다.
 - 후속 결과에는 입력 원문이나 PII 값 대신 사례 ID, 구조화 레이블 위치, 판정 및 집계만 기록했다. 송신 준비는 로컬 메모리에서 검사했다.
+
+과거 평가 코드와 자료는 [재현 커밋 `d447259`](https://github.com/treasonking/Capstone_Design/commit/d4472595c007c09942510d11e3d7727730bc44f5)에 있다. 다음 명령은 별도 체크아웃에서 실행한다.
+
+```powershell
+git worktree add --detach ../capstone-eval-archive d4472595c007c09942510d11e3d7727730bc44f5
+Set-Location ../capstone-eval-archive
+python -m evaluation.adaptive_followup
+python -m evaluation.adaptive_compare --include-resident --skip-ollama-only --output reports/adaptive_paired_replay
+```
+
+`adaptive_followup`은 저장된 판정과 CLEAR 대조군을 재생한다. `adaptive_compare`는 준비된 로컬 Ollama에서 새로 측정하며 버전·장치·타임아웃에 따라 실행 결과가 달라질 수 있다.
+
+## 현재 정책과 애매한 정상 요청
+
+운영에서는 Ollama의 PII 판정을 최종 조치에 반영하지 않는다. 검증된 인젝션 판정, 검사 실패 시 차단, 기존 PII 탐지와 라우터의 독립 PII 증거는 적용한다. 이메일의 한글 조사 경계를 수정했고, 검출된 계좌번호 근처에서 명시적으로 표기된 예금주 이름도 마스킹한다.
+
+11월 28일 판정 재생에서 기존 458건의 차단은 **160건 → 106건**, 인젝션 TP는 **108건 유지**로 집계됐다. Hybrid 대비 인젝션 추가 탐지도 **4건 유지**됐다. 가상 민원의 PII 잔존은 **1/6 → 0/6**이고, `resident-01`은 이메일 마스킹 후 송신 준비가 가능했다. 추가 채점한 예금주 사례도 이름과 계좌번호 전체가 남지 않았다. PII 정답이 없는 외부 코호트에서 줄어든 차단의 정당성은 미채점이다.
+
+[업무형 정상 24건](../evaluation/datasets/adaptive_normal_challenges.json) 중 9건을 실제 Ollama에서 검사했다. 9건 모두 원시 PII 오탐, 인젝션 오탐은 0건이었다. 현행 정책의 최종 차단 7건은 `CLEAR/CLEAR` 대조군에서도 동일했다. 일곱 건은 양식의 자리표시자와 실제 연락처·계좌번호를 구분하지 못한 문맥 규칙의 오탐이다. Hybrid는 이 코호트에서 0/24건을 차단했다. [현행 정책 재생과 정상 코호트 실측 JSON](adaptive_candidate_results_2026-11-29.json)
+
+```powershell
+python -m evaluation.adaptive_candidate_review --live-normal --output reports/adaptive_candidate_replay.json
+```

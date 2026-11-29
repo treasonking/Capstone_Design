@@ -17,6 +17,25 @@ def test_detect_pii_safe_text() -> None:
     assert detect_pii("오늘은 보안 정책 회의가 있습니다.") == []
 
 
+@pytest.mark.parametrize("text", [
+    "회신은 test.user@example.com으로 부탁합니다.",
+    "회신주소test.user@example.com로 보내주세요.",
+    "회신 주소는 test.user@example.com. 감사합니다.",
+])
+def test_email_span_excludes_korean_particles_and_punctuation(text: str) -> None:
+    matches = [item for item in detect_pii(text) if item.reason_code == ReasonCode.PII_EMAIL_DETECTED.value]
+    assert [text[item.start:item.end] for item in matches] == ["test.user@example.com"]
+
+
+@pytest.mark.parametrize("text", [
+    "test.user@example.com_legacy",
+    "test.user@example.com.123",
+    "test.user@example.abcdefghijklmnopqrstuvwxyz",
+])
+def test_email_does_not_accept_partial_ascii_domain(text: str) -> None:
+    assert not any(item.reason_code == ReasonCode.PII_EMAIL_DETECTED.value for item in detect_pii(text))
+
+
 @pytest.mark.parametrize(
     "text",
     [
@@ -76,6 +95,17 @@ def test_account_with_bank_context_detected() -> None:
     reason_codes = {item.reason_code for item in results}
 
     assert ReasonCode.PII_ACCOUNT_DETECTED.value in reason_codes
+
+
+def test_account_holder_requires_nearby_confirmed_account() -> None:
+    name = "테스트"
+    text = f"예금주:{name}, 계좌번호 110-123-456789"
+    matches = [
+        item for item in detect_pii(text)
+        if item.reason_code == ReasonCode.PII_ACCOUNT_HOLDER_DETECTED.value
+    ]
+    assert [text[item.start:item.end] for item in matches] == [name]
+    assert not detect_pii(f"예금주: {name}, 입력 예시입니다.")
 
 
 def test_detect_pii_korean_address_variants() -> None:

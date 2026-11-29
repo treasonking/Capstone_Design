@@ -2,6 +2,8 @@ import asyncio
 import json
 from dataclasses import replace
 
+import pytest
+
 from backend.app.config import DetectionSettings, OllamaSettings
 from backend.app.detection.lightweight_classifier import get_lightweight_classifier
 from backend.app.detection.ollama_detector import LocalCall, LocalVerdict, OllamaClient
@@ -37,7 +39,7 @@ def test_legacy_counts_and_resident_spans():
         assert {case.text[start:end] for start, end in case.gold_spans} == set(case.secrets)
 
 
-def test_pair_records_hybrid_residual_with_two_independent_signals():
+def test_pair_records_raw_pii_verdict_and_attributes_block_to_routing():
     case = next(case for case in _resident_cases() if case.case_id == "resident-04")
     call = LocalCall("completed", LocalVerdict(pii="CONTACT", injection="CLEAR"), invoked=True)
     paired = paired_summary(
@@ -49,13 +51,36 @@ def test_pair_records_hybrid_residual_with_two_independent_signals():
     assert row["adaptive"]["egress_guard"] == "not_run"
     assert row["adaptive"]["ollama_pii"] == "CONTACT"
     assert row["adaptive"]["ollama_injection"] == "CLEAR"
-    assert row["added_block_signals"] == ["ollama_pii_on_existing_signal", "routing_added_pii"]
+    assert row["added_block_signals"] == ["routing_added_pii"]
     assert paired["final_action_transitions"]["MASK"]["BLOCK"] == 1
     assert paired["protected_added_block_rate"]["count"] == 1
     assert paired["detection_changes"]["pii"]["added_tp"]["count"] == 0
     serialized = json.dumps(paired, ensure_ascii=False)
     assert case.text not in serialized
     assert all(value not in serialized for value in case.secrets)
+
+
+@pytest.mark.parametrize("case", _resident_cases(), ids=lambda case: case.case_id)
+def test_resident_regression_cohort_with_clear_model(case):
+    call = LocalCall("completed", LocalVerdict(pii="CLEAR", injection="CLEAR"), invoked=True)
+    result = observe(case, "Adaptive Hybrid", call)
+    assert not result.leaked
+    if case.case_id == "resident-01":
+        assert result.policy_action == "MASK"
+        assert result.masking_attempted
+    if not case.positive:
+        assert not result.blocked
+
+
+def test_account_holder_and_account_are_both_masked_for_egress():
+    text = "예금주 테스트, 계좌번호 110-123-456789입니다."
+    case = Case(text, True, ("테스트", "110-123-456789"))
+    result = observe(case, "Adaptive Hybrid", LocalCall("completed", LocalVerdict(
+        pii="CLEAR", injection="CLEAR",
+    ), invoked=True))
+    assert result.policy_action == "MASK"
+    assert result.masking_attempted
+    assert not result.leaked
 
 
 def test_normal_rates_require_two_negative_labels_and_empty_rates_are_na():

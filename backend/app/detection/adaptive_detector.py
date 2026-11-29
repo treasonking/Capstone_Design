@@ -94,12 +94,16 @@ def _routing_reason(text: str, result: HybridDetectionResult, margin: float) -> 
     return "clear_baseline"
 
 
-def _local_signals(call: LocalCall, routing_reason: str) -> list[DetectionResult]:
+def _local_signals(
+    call: LocalCall, routing_reason: str, *, include_model_pii: bool = False,
+) -> list[DetectionResult]:
     findings = []
     verdict = call.verdict
     if verdict is None:
         findings.append((DetectorType.MODEL, ReasonCode.LOCAL_LLM_REVIEW_FAILED))
-    if routing_reason in {"contextual_pii", "normalized_pii"} or (verdict and verdict.pii_detected):
+    if routing_reason in {"contextual_pii", "normalized_pii"} or (
+        include_model_pii and verdict and verdict.pii_detected
+    ):
         findings.append((DetectorType.PII, ReasonCode.PII_UNMASKABLE_DETECTED))
     if verdict and verdict.prompt_injection_detected:
         findings.append((DetectorType.INJECTION, ReasonCode.INJ_LOCAL_LLM_DETECTED))

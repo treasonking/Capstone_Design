@@ -41,7 +41,7 @@ flowchart TD
 
 - 기존 탐지기는 마스킹에 사용할 원문 오프셋을 유지한다. 라우터와 로컬 모델은 NFKC 정규화와 형식 제어 문자 제거를 적용한 복사본을 사용한다.
 - 실제 경량 모델이 반환한 위험 라벨의 점수가 운영 판정 임계치에서 `OLLAMA_THRESHOLD_MARGIN` 이내이면 호출한다. 기본 폭 `0.10`은 보정 전 초기 설정이다. 정규식·ML 인젝션 판단 불일치, 위치가 확인되지 않은 ML PII 신호, 값 형태가 있는 연락처 문맥과 난독화 신호도 호출 조건이다.
-- 정책상 이미 `BLOCK`이면 Ollama 요청을 생략한다. 검증된 양성 신호는 기존 탐지 목록에 추가한다. 보조 모델이 음성을 반환해도 기존 `MASK`와 `BLOCK`은 유지된다. 로컬 PII 양성이나 위치가 불명확한 연락처 휴리스틱은 원문의 일부에 기존 마스킹 위치가 있어도 차단한다.
+- 정책상 이미 `BLOCK`이면 Ollama 요청을 생략한다. 운영 정책에는 검증된 인젝션 양성과 필수 검사 실패가 반영된다. PII는 정규식·경량 모델·라우터의 문맥 및 정규화 증거로 처리한다. Ollama PII enum과 `local_llm_reason_code`는 모델 출력 진단에 사용한다. 위치를 확인할 수 없는 라우터 PII 증거는 기존 마스킹 위치가 있어도 차단한다.
 - 필수 검사에서 서버 연결 실패, 모델 누락, 타임아웃, 스키마 오류 또는 입력 한도 초과가 발생하면 `LOCAL_LLM_REVIEW_FAILED`로 차단한다. 기존 운영 정책의 `WARN` 동작은 그대로 적용된다.
 - Ollama 호출 전 `/api/show`로 모델 메타데이터를 확인한다. 클라우드 모델·원격 별칭·리다이렉트·환경 프록시를 거부한다. 전체 HTTP 작업에 하나의 시간 예산을 적용한다. `/api/chat`에 JSON Schema를 요청하고 응답을 엄격히 검증한다. 모델에 도구나 외부 서비스 자격 증명을 제공하지 않는다. [Ollama Structured Outputs](https://docs.ollama.com/capabilities/structured-outputs)
 - `/proxy/analyze`는 모델 호출을 하지 않는다. 관리자 진단의 `deferred`는 실제 채팅에서 검사할 후보를 나타내며 `should_call_llm=false`로 표시한다. 채팅·SSE·관리자 OpenAI 호환 엔드포인트는 송신 전에 검사를 수행한다. Validator Agent는 기존대로 upstream 응답 생성 후 검사하며, SSE는 검증이 끝난 응답을 반환한다.
@@ -57,9 +57,11 @@ python -m evaluation.adaptive_compare
 python -m pytest -q backend/tests/test_ollama_adaptive.py
 ```
 
-Ollama 없이 기존 기준선만 실행하려면 `--baseline-only --output reports/ollama_adaptive_baselines`를 지정한다. 빠른 진단에는 `--limit-per-group 10 --output reports/ollama_adaptive_sample`을 사용할 수 있다. 전체 평가는 동일한 입력·레이블에 Rule Only, 기존 Hybrid, Ollama Only, Adaptive Hybrid를 적용해 [Markdown 보고서](../reports/ollama_adaptive_results.md)와 [JSON 결과](../reports/ollama_adaptive_results.json)를 생성한다. 입력 자료의 해시, ML artifact 해시, 호출 상태 및 실패 건수가 JSON에 포함된다. 비교 중 외부 생성 API는 호출하지 않는다.
+Ollama 없이 기존 기준선만 실행하려면 `--baseline-only --output reports/ollama_adaptive_baselines`를 지정한다. 빠른 진단에는 `--limit-per-group 10 --output reports/ollama_adaptive_sample`을 사용할 수 있다. 전체 평가는 동일한 입력·레이블에 Rule Only, Hybrid, Ollama Only, Adaptive Hybrid를 적용한다. 기본 출력은 `reports/ollama_adaptive_current.{md,json}`이다. 11월 19일 결과는 [Markdown 보고서](../reports/ollama_adaptive_results.md)와 [JSON 결과](../reports/ollama_adaptive_results.json)에 보존한다. 입력·모델 파일 해시와 호출 상태는 JSON에 기록한다. 비교 중 외부 생성 API는 호출하지 않는다.
 
 별도 실제 연동 테스트는 워밍업 후 PowerShell에서 `$env:RUN_LIVE_OLLAMA_TESTS = "1"`을 지정하고 `python -m pytest -q backend/tests/test_ollama_adaptive.py -k live_ollama`로 실행한다. Ollama는 실제 모델을 사용하며 upstream은 테스트에서 차단한다.
+
+저장 판정으로 현행 정책을 확인하려면 `python -m evaluation.adaptive_candidate_review --output reports/adaptive_candidate_replay.json`을 실행한다. 로컬 모델이 준비되어 있으면 `--live-normal`을 추가해 추가 검사 후보인 정상 요청만 실제 모델에 보낸다. [과거 실측과 재현 절차](../reports/ollama_followup_2026-11-29.md)
 
 ### 평가 실행 환경
 

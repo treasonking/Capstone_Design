@@ -40,6 +40,11 @@ rules:
     priority: 50
     threshold: 0.75
     description: "Account-number candidate. Context validation is applied because false positives are possible."
+  PII_ACCOUNT_HOLDER_DETECTED:
+    action: MASK
+    priority: 65
+    threshold: 0.8
+    description: "Mask an explicitly labeled account-holder name near a detected account number."
   MODEL_PII_RISK:
     action: WARN
     priority: 45

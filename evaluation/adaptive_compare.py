@@ -158,7 +158,7 @@ async def _observe(
     started = time.perf_counter()
     if mode == "Ollama Only":
         call = await client.classify(case.text)
-        detections = _local_signals(call, "evaluation_only")
+        detections = _local_signals(call, "evaluation_only", include_model_pii=True)
         decision = evaluate_policy(case.text, detections, POLICY_PATH)
         predicted = None if call.verdict is None else (
             call.verdict.pii_detected if task == "pii" else call.verdict.prompt_injection_detected
@@ -231,7 +231,7 @@ def _metrics(cases: list[Case], rows: list[Observation]) -> dict | None:
 
 
 def _summarize(cases: list[Case], rows: list[Observation]) -> dict:
-    with_gold = [row for case, row in zip(cases, rows) if case.secrets]
+    with_gold = [row for case, row in zip(cases, rows) if case.secrets or case.gold_spans]
     masked = [row for row in with_gold if row.masking_attempted]
     leaks = sum(row.leaked for row in with_gold)
     failed_masks = sum(row.leaked for row in masked)
@@ -494,7 +494,7 @@ def main() -> None:
     parser.add_argument("--limit-per-group", type=int, help="Use a reproducible stratified evaluation subset")
     parser.add_argument("--include-resident", action="store_true", help="Add a separate annotated resident egress cohort")
     parser.add_argument("--skip-ollama-only", action="store_true", help="Omit the separate Ollama-only diagnostic mode")
-    parser.add_argument("--output", type=Path, default=ROOT / "reports/ollama_adaptive_results")
+    parser.add_argument("--output", type=Path, default=ROOT / "reports/ollama_adaptive_current")
     args = parser.parse_args()
     if args.limit_per_group is not None and args.limit_per_group < 2:
         parser.error("--limit-per-group must be at least 2")

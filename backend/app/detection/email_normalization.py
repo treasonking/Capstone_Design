@@ -5,8 +5,8 @@ from dataclasses import dataclass
 
 
 EMAIL_PATTERN = re.compile(
-    r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,24}\b",
-    flags=re.IGNORECASE,
+    r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,24}"
+    r"(?![A-Za-z0-9_-]|\.[A-Za-z0-9-])",
 )
 _AT_TOKEN_PATTERN = re.compile(
     r"(?:\[\s*at\s*\]|\(\s*at\s*\)|\{\s*at\s*\}|\bat\b)",

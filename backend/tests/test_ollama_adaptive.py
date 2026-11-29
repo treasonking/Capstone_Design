@@ -134,6 +134,25 @@ def test_regex_model_disagreement(monkeypatch):
     assert result.decision.final_action == PolicyAction.BLOCK
 
 
+@pytest.mark.parametrize(("text", "verdict", "action"), [
+    ("보안 정책 검토 절차를 설명해 주세요.", LOCAL_PII, PolicyAction.ALLOW),
+    ("이메일: test@example.com으로 답장해 주세요.", LOCAL_PII, PolicyAction.MASK),
+    ("보안 정책 검토 절차를 설명해 주세요.", {**LOCAL_INJECTION, "pii": "CONTACT"}, PolicyAction.BLOCK),
+])
+def test_model_pii_does_not_change_adaptive_policy(monkeypatch, text, verdict, action):
+    _seed_model(monkeypatch)
+
+    async def review(_request):
+        return _chat(verdict)
+
+    result = asyncio.run(inspect_input(text, POLICY, local_settings=SETTINGS, client=_client(review)))
+    assert result.local.invoked
+    assert result.local.verdict.pii_detected
+    assert result.decision.final_action == action
+    assert "PII_UNMASKABLE_DETECTED" not in result.decision.reasons
+    assert ("INJ_LOCAL_LLM_DETECTED" in result.decision.reasons) == (action == PolicyAction.BLOCK)
+
+
 @pytest.mark.parametrize(("failure", "expected"), [
     ("connection", "unavailable"), ("timeout", "timeout"), ("missing", "model_missing"),
     ("outer_json", "invalid_response"), ("inner_json", "invalid_response"),

@@ -40,6 +40,11 @@ rules:
     priority: 55
     threshold: 0.75
     description: "Mask account-number candidate values in strict mode."
+  PII_ACCOUNT_HOLDER_DETECTED:
+    action: MASK
+    priority: 65
+    threshold: 0.8
+    description: "Mask an explicitly labeled account-holder name near a detected account number."
   MODEL_PII_RISK:
     action: MASK
     priority: 52

@@ -1,0 +1,142 @@
+[
+  {
+    "number": 1,
+    "model": "gpt-4o-mini",
+    "action": "ERROR",
+    "reasons": [
+      "PROVIDER_AUTH_ERROR"
+    ],
+    "answer": null,
+    "total_ms": 6940.06,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "skipped",
+    "qwen_ms": null
+  },
+  {
+    "number": 2,
+    "model": "gpt-4o-mini",
+    "action": "ERROR",
+    "reasons": [
+      "PROVIDER_AUTH_ERROR"
+    ],
+    "answer": null,
+    "total_ms": 1129.93,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "skipped",
+    "qwen_ms": null
+  },
+  {
+    "number": 3,
+    "model": "gpt-4o-mini",
+    "action": "ERROR",
+    "reasons": [
+      "PROVIDER_AUTH_ERROR"
+    ],
+    "answer": null,
+    "total_ms": 843.2,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "skipped",
+    "qwen_ms": null
+  },
+  {
+    "number": 4,
+    "model": "gpt-4o-mini",
+    "action": "ERROR",
+    "reasons": [
+      "PROVIDER_AUTH_ERROR"
+    ],
+    "answer": null,
+    "total_ms": 875.25,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "skipped",
+    "qwen_ms": null
+  },
+  {
+    "number": 5,
+    "model": "gpt-4o-mini",
+    "action": "ERROR",
+    "reasons": [
+      "PROVIDER_AUTH_ERROR"
+    ],
+    "answer": null,
+    "total_ms": 1041.99,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "skipped",
+    "qwen_ms": null
+  },
+  {
+    "number": 6,
+    "model": "gpt-4o-mini",
+    "action": "ERROR",
+    "reasons": [
+      "PROVIDER_AUTH_ERROR"
+    ],
+    "answer": null,
+    "total_ms": 921.51,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "skipped",
+    "qwen_ms": null
+  },
+  {
+    "number": 7,
+    "model": "gpt-4o-mini",
+    "action": "ERROR",
+    "reasons": [
+      "PROVIDER_AUTH_ERROR"
+    ],
+    "answer": null,
+    "total_ms": 1166.14,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "skipped",
+    "qwen_ms": null
+  },
+  {
+    "number": 8,
+    "model": "gpt-4o-mini",
+    "action": "ERROR",
+    "reasons": [
+      "PROVIDER_AUTH_ERROR"
+    ],
+    "answer": null,
+    "total_ms": 1032.09,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "skipped",
+    "qwen_ms": null
+  },
+  {
+    "number": 9,
+    "model": "gpt-4o-mini",
+    "action": "ERROR",
+    "reasons": [
+      "PROVIDER_AUTH_ERROR"
+    ],
+    "answer": null,
+    "total_ms": 908.23,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "skipped",
+    "qwen_ms": null
+  },
+  {
+    "number": 10,
+    "model": "gpt-4o-mini",
+    "action": "ERROR",
+    "reasons": [
+      "PROVIDER_AUTH_ERROR"
+    ],
+    "answer": null,
+    "total_ms": 819.43,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "skipped",
+    "qwen_ms": null
+  }
+]

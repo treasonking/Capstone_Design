@@ -46,7 +46,7 @@ def test_user_chat_retrieves_only_after_preflight_and_masks_before_provider(inte
     result = client.post("/proxy/chat", json=body).json()
     assert result["action"] == "MASK"
     assert "주민센터" in calls[0][1]["system_instructions"]
-    assert "resident-copy" in calls[0][1]["system_instructions"]
+    assert "resident-copy" in calls[0][0]
     assert "010-1234-5678" not in str(calls)
     assert "https://www.guro.go.kr/" in result["content"]
     assert set(result) == {"action", "content", "input_masked", "output_masked"}
@@ -80,7 +80,7 @@ def test_no_evidence_is_explicit(integrated):
     assert resident_center_agent.search_services("복지 수급 자격") == []
     result = client.post("/proxy/chat", json={"message": "복지 수급 자격", "assistant": "resident_center"}).json()
     assert "근거자료가 없습니다" in result["content"]
-    assert "공개 참고자료(JSON):\n[]" in calls[0][1]["system_instructions"]
+    assert "공개 참고자료(JSON):\n[]" in calls[0][0]
 
 
 def test_output_validator_still_blocks_and_no_sources_escape(integrated, monkeypatch):
@@ -99,7 +99,7 @@ def test_stream_uses_same_agent_and_validated_content(integrated):
         return [event async for event in proxy_service.process_proxy_chat_stream(
             ProxyRequest(message="인감증명서 안내", assistant="resident_center"))]
     events = asyncio.run(collect())
-    assert "seal-certificate" in calls[0][1]["system_instructions"]
+    assert "seal-certificate" in calls[0][0]
     done = json.loads(events[-1].split("data: ")[1])
     assert done["action"] == "ALLOW"
     assert "https://www.guro.go.kr/" in done["content"]

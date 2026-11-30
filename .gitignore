@@ -2,6 +2,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+.venv-rag/
+.tmp-resident-*/
+.pytest-resident-*.txt
 venv/
 .env
 *.egg-info/

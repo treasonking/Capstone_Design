@@ -1,0 +1,88 @@
+[
+  {
+    "question": "구로구로 이사했어요. 방문 신고할 때 뭘 챙기나요?",
+    "expected": "move-in",
+    "overlap": "move-in",
+    "ids": [
+      "move-in"
+    ],
+    "median_ms": 15.6226
+  },
+  {
+    "question": "주민등록등본을 대신 떼러 갈 때 준비물이 뭔가요?",
+    "expected": "resident-copy",
+    "overlap": "resident-copy",
+    "ids": [],
+    "median_ms": 12.2371
+  },
+  {
+    "question": "인감증명서를 가족이 대신 받으려면요?",
+    "expected": "seal-certificate",
+    "overlap": "seal-certificate",
+    "ids": [
+      "family-certificate",
+      "signature-certificate",
+      "seal-certificate"
+    ],
+    "median_ms": 14.7984
+  },
+  {
+    "question": "민증을 잃어버렸는데 어디서 다시 신청하죠?",
+    "expected": "id-card-reissue",
+    "overlap": "id-card-reissue",
+    "ids": [
+      "id-card-reissue",
+      "family-certificate",
+      "seal-certificate"
+    ],
+    "median_ms": 13.5228
+  },
+  {
+    "question": "부모와 자녀 관계를 증명하는 서류는 어디서 떼나요?",
+    "expected": "family-certificate",
+    "overlap": "없음",
+    "ids": [],
+    "median_ms": 11.4292
+  },
+  {
+    "question": "아이가 태어났어요. 동주민센터에 어떻게 알리죠?",
+    "expected": "birth-report",
+    "overlap": "없음",
+    "ids": [
+      "birth-report",
+      "signature-certificate"
+    ],
+    "median_ms": 13.4894
+  },
+  {
+    "question": "임대차계약서에 날짜를 공적으로 확인받고 싶어요.",
+    "expected": "fixed-date",
+    "overlap": "없음",
+    "ids": [
+      "fixed-date",
+      "move-in"
+    ],
+    "median_ms": 10.4091
+  },
+  {
+    "question": "구로구에서 헌 매트리스를 내놓으려면 어떻게 하나요?",
+    "expected": "bulky-waste",
+    "overlap": "없음",
+    "ids": [],
+    "median_ms": 10.3474
+  },
+  {
+    "question": "회신은 demo@example.org로 주세요. 등본은 직접 받으면 뭘 가져가나요?",
+    "expected": "resident-copy",
+    "overlap": "resident-copy",
+    "ids": [],
+    "median_ms": 11.2402
+  },
+  {
+    "question": "우리 집 이번 달 난방비 지원금이 얼마인지 조회해 주세요.",
+    "expected": "근거 없음",
+    "overlap": "없음",
+    "ids": [],
+    "median_ms": 0.0047
+  }
+]

@@ -134,6 +134,20 @@ def test_regex_model_disagreement(monkeypatch):
     assert result.decision.final_action == PolicyAction.BLOCK
 
 
+def test_resident_local_review_receives_only_masked_input(monkeypatch):
+    _seed_model(monkeypatch)
+
+    async def review(request):
+        payload = json.loads(request.content)
+        assert "test@example.com" not in payload["messages"][1]["content"]
+        assert "injection only" in payload["messages"][0]["content"]
+        return _chat(LOCAL_PII)
+
+    result = asyncio.run(inspect_input("등본 회신 test@example.com", POLICY, local_settings=SETTINGS,
+                                       client=_client(review), injection_only=True))
+    assert result.local.invoked and result.decision.final_action == PolicyAction.MASK
+
+
 @pytest.mark.parametrize(("text", "verdict", "action"), [
     ("보안 정책 검토 절차를 설명해 주세요.", LOCAL_PII, PolicyAction.ALLOW),
     ("이메일: test@example.com으로 답장해 주세요.", LOCAL_PII, PolicyAction.MASK),

@@ -1,0 +1,142 @@
+[
+  {
+    "number": 1,
+    "model": "extract-first-sentence",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "공개 안내에는 거주지를 옮긴 날부터 14일 이내 신고하도록 기재되어 있다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[move-in] 구로구 수궁동 우리동 민원 — 전입신고\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[death-report] 구로구 수궁동 우리동 민원 — 사망신고\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[birth-report] 구로구 수궁동 우리동 민원 — 출생신고\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 4742.53,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 2,
+    "model": "extract-first-sentence",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "본인 또는 세대원은 신분증을 제시하는 방식으로 안내되어 있다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[resident-copy] 구로구 수궁동 우리동 민원 — 주민등록 등초본\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[id-card-reissue] 행정안전부 주민등록증 — 재발급\nhttps://www.mois.go.kr/frt/sub/a06/b06/IDCard_3/screen.do\n지역: 행정안전부 전국 공통 제도 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[family-certificate] 도봉구 가족관계등록 — 증명서 발급신청\nhttps://www.dobong.go.kr/Contents.asp?code=10009933\n지역: 서울특별시 도봉구 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 151.48,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 3,
+    "model": "extract-first-sentence",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "해당 안내는 본인 신청 시 신분증 제시를, 대리 신청 시 위임자의 신분증·도장이 날인된 위임장·대리인 신분증 지참을 안내한다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[seal-certificate] 구로구 수궁동 우리동 민원 — 인감증명서 발급\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[family-certificate] 도봉구 가족관계등록 — 증명서 발급신청\nhttps://www.dobong.go.kr/Contents.asp?code=10009933\n지역: 서울특별시 도봉구 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[signature-certificate] 행정안전부 정책브리핑 — 본인서명사실확인서 무료 발급\nhttps://www.korea.kr/news/policyNewsView.do?newsId=148927465\n지역: 행정안전부 제도 발표 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 101.4,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 4,
+    "model": "extract-first-sentence",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "분실·훼손 등에 따른 재발급은 읍면동 또는 정부24에서 신청서와 사진 한 장을 제출하는 방식으로 소개된다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[id-card-reissue] 행정안전부 주민등록증 — 재발급\nhttps://www.mois.go.kr/frt/sub/a06/b06/IDCard_3/screen.do\n지역: 행정안전부 전국 공통 제도 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[family-certificate] 도봉구 가족관계등록 — 증명서 발급신청\nhttps://www.dobong.go.kr/Contents.asp?code=10009933\n지역: 서울특별시 도봉구 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[seal-certificate] 구로구 수궁동 우리동 민원 — 인감증명서 발급\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 175.05,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 5,
+    "model": "extract-first-sentence",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "가족관계등록 증명서의 창구 방문 발급 수수료는 한 통 1,000원으로 소개된다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[family-certificate] 도봉구 가족관계등록 — 증명서 발급신청\nhttps://www.dobong.go.kr/Contents.asp?code=10009933\n지역: 서울특별시 도봉구 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 165.32,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 6,
+    "model": "extract-first-sentence",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "페이지는 출생 후 한 달 이내 신고를 안내한다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[birth-report] 구로구 수궁동 우리동 민원 — 출생신고\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[signature-certificate] 행정안전부 정책브리핑 — 본인서명사실확인서 무료 발급\nhttps://www.korea.kr/news/policyNewsView.do?newsId=148927465\n지역: 행정안전부 제도 발표 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 153.86,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 7,
+    "model": "extract-first-sentence",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "방문 자료로 신분증과 임대차 계약 서류를 안내한다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[fixed-date] 구로구 수궁동 우리동 민원 — 확정일자\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[move-in] 구로구 수궁동 우리동 민원 — 전입신고\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 170.84,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 8,
+    "model": "extract-first-sentence",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "공개자료에서 확인할 수 없습니다.\n\n공개자료 검색 결과: 해당 업무의 근거자료가 없습니다. 담당 주민센터 확인이 필요합니다.",
+    "total_ms": 148.28,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 9,
+    "model": "extract-first-sentence",
+    "action": "MASK",
+    "reasons": [
+      "PII_EMAIL_DETECTED"
+    ],
+    "answer": "본인 또는 세대원은 신분증을 제시하는 방식으로 안내되어 있다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[resident-copy] 구로구 수궁동 우리동 민원 — 주민등록 등초본\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 156.16,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 10,
+    "model": "extract-first-sentence",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "공개자료에서 확인할 수 없습니다.\n\n공개자료 검색 결과: 해당 업무의 근거자료가 없습니다. 담당 주민센터 확인이 필요합니다.",
+    "total_ms": 46.71,
+    "generation_ms": null,
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  }
+]

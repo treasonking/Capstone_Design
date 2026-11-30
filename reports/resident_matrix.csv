@@ -1,0 +1,271 @@
+mode,k,n,question,ids,expected,search_ms
+elastic,5,1,1,move-in,move-in,870.015
+elastic,5,1,2,,resident-copy,10.954
+elastic,5,1,3,family-certificate,seal-certificate,11.793
+elastic,5,1,4,id-card-reissue,id-card-reissue,10.331
+elastic,5,1,5,,family-certificate,6.652
+elastic,5,1,6,birth-report,birth-report,11.989
+elastic,5,1,7,fixed-date,fixed-date,11.945
+elastic,5,1,8,,bulky-waste,11.753
+elastic,5,1,9,,resident-copy,13.541
+elastic,5,1,10,,근거 없음,0.008
+elastic,5,3,1,move-in,move-in,10.149
+elastic,5,3,2,,resident-copy,8.551
+elastic,5,3,3,family-certificate|signature-certificate|seal-certificate,seal-certificate,10.193
+elastic,5,3,4,id-card-reissue|family-certificate|seal-certificate,id-card-reissue,8.993
+elastic,5,3,5,,family-certificate,9.764
+elastic,5,3,6,birth-report|signature-certificate,birth-report,7.947
+elastic,5,3,7,fixed-date|move-in,fixed-date,11.98
+elastic,5,3,8,,bulky-waste,8.585
+elastic,5,3,9,,resident-copy,7.163
+elastic,5,3,10,,근거 없음,0.01
+elastic,5,5,1,move-in,move-in,9.594
+elastic,5,5,2,,resident-copy,6.653
+elastic,5,5,3,family-certificate|signature-certificate|seal-certificate|birth-report,seal-certificate,7.257
+elastic,5,5,4,id-card-reissue|family-certificate|seal-certificate|fixed-date|move-in,id-card-reissue,9.909
+elastic,5,5,5,,family-certificate,6.916
+elastic,5,5,6,birth-report|signature-certificate,birth-report,8.654
+elastic,5,5,7,fixed-date|move-in,fixed-date,7.281
+elastic,5,5,8,,bulky-waste,5.971
+elastic,5,5,9,,resident-copy,9.494
+elastic,5,5,10,,근거 없음,0.008
+elastic,10,1,1,move-in,move-in,7.734
+elastic,10,1,2,,resident-copy,9.638
+elastic,10,1,3,family-certificate,seal-certificate,9.024
+elastic,10,1,4,id-card-reissue,id-card-reissue,8.479
+elastic,10,1,5,,family-certificate,10.579
+elastic,10,1,6,birth-report,birth-report,9.55
+elastic,10,1,7,fixed-date,fixed-date,11.798
+elastic,10,1,8,,bulky-waste,9.112
+elastic,10,1,9,,resident-copy,9.651
+elastic,10,1,10,,근거 없음,0.012
+elastic,10,3,1,move-in,move-in,11.973
+elastic,10,3,2,,resident-copy,18.077
+elastic,10,3,3,family-certificate|signature-certificate|seal-certificate,seal-certificate,14.516
+elastic,10,3,4,id-card-reissue|family-certificate|seal-certificate,id-card-reissue,7.269
+elastic,10,3,5,,family-certificate,8.341
+elastic,10,3,6,birth-report|signature-certificate,birth-report,13.328
+elastic,10,3,7,fixed-date|move-in,fixed-date,11.484
+elastic,10,3,8,,bulky-waste,6.597
+elastic,10,3,9,,resident-copy,9.362
+elastic,10,3,10,,근거 없음,0.026
+elastic,10,5,1,move-in,move-in,9.836
+elastic,10,5,2,,resident-copy,8.199
+elastic,10,5,3,family-certificate|signature-certificate|seal-certificate|birth-report,seal-certificate,9.702
+elastic,10,5,4,id-card-reissue|family-certificate|seal-certificate|fixed-date|move-in,id-card-reissue,9.452
+elastic,10,5,5,,family-certificate,7.769
+elastic,10,5,6,birth-report|signature-certificate,birth-report,9.28
+elastic,10,5,7,fixed-date|move-in,fixed-date,9.93
+elastic,10,5,8,,bulky-waste,6.171
+elastic,10,5,9,,resident-copy,10.314
+elastic,10,5,10,,근거 없음,0.009
+elastic,20,1,1,move-in,move-in,8.424
+elastic,20,1,2,,resident-copy,6.039
+elastic,20,1,3,family-certificate,seal-certificate,9.497
+elastic,20,1,4,id-card-reissue,id-card-reissue,13.56
+elastic,20,1,5,,family-certificate,9.049
+elastic,20,1,6,birth-report,birth-report,7.697
+elastic,20,1,7,fixed-date,fixed-date,11.788
+elastic,20,1,8,,bulky-waste,8.389
+elastic,20,1,9,,resident-copy,5.993
+elastic,20,1,10,,근거 없음,0.019
+elastic,20,3,1,move-in,move-in,11.902
+elastic,20,3,2,,resident-copy,12.965
+elastic,20,3,3,family-certificate|signature-certificate|seal-certificate,seal-certificate,8.163
+elastic,20,3,4,id-card-reissue|family-certificate|seal-certificate,id-card-reissue,7.056
+elastic,20,3,5,,family-certificate,8.164
+elastic,20,3,6,birth-report|signature-certificate,birth-report,6.97
+elastic,20,3,7,fixed-date|move-in,fixed-date,7.319
+elastic,20,3,8,,bulky-waste,8.061
+elastic,20,3,9,,resident-copy,6.687
+elastic,20,3,10,,근거 없음,0.008
+elastic,20,5,1,move-in,move-in,10.332
+elastic,20,5,2,,resident-copy,10.639
+elastic,20,5,3,family-certificate|signature-certificate|seal-certificate|birth-report,seal-certificate,14.732
+elastic,20,5,4,id-card-reissue|family-certificate|seal-certificate|fixed-date|move-in,id-card-reissue,12.204
+elastic,20,5,5,,family-certificate,6.837
+elastic,20,5,6,birth-report|signature-certificate,birth-report,9.343
+elastic,20,5,7,fixed-date|move-in,fixed-date,12.131
+elastic,20,5,8,,bulky-waste,7.408
+elastic,20,5,9,,resident-copy,8.121
+elastic,20,5,10,,근거 없음,0.014
+faiss,5,1,1,move-in,move-in,2248.541
+faiss,5,1,2,resident-copy,resident-copy,102.851
+faiss,5,1,3,family-certificate,seal-certificate,42.928
+faiss,5,1,4,id-card-reissue,id-card-reissue,98.413
+faiss,5,1,5,family-certificate,family-certificate,104.258
+faiss,5,1,6,birth-report,birth-report,97.037
+faiss,5,1,7,fixed-date,fixed-date,113.063
+faiss,5,1,8,,bulky-waste,101.464
+faiss,5,1,9,resident-copy,resident-copy,101.036
+faiss,5,1,10,,근거 없음,0.007
+faiss,5,3,1,move-in|death-report|birth-report,move-in,100.198
+faiss,5,3,2,resident-copy|id-card-reissue|family-certificate,resident-copy,103.965
+faiss,5,3,3,family-certificate|seal-certificate|signature-certificate,seal-certificate,52.322
+faiss,5,3,4,id-card-reissue,id-card-reissue,111.497
+faiss,5,3,5,family-certificate,family-certificate,101.171
+faiss,5,3,6,birth-report,birth-report,109.268
+faiss,5,3,7,fixed-date|move-in,fixed-date,103.744
+faiss,5,3,8,,bulky-waste,103.233
+faiss,5,3,9,resident-copy,resident-copy,105.346
+faiss,5,3,10,,근거 없음,0.007
+faiss,5,5,1,move-in|death-report|birth-report,move-in,99.006
+faiss,5,5,2,resident-copy|id-card-reissue|family-certificate|move-in,resident-copy,107.418
+faiss,5,5,3,family-certificate|seal-certificate|signature-certificate|resident-copy,seal-certificate,37.6
+faiss,5,5,4,id-card-reissue,id-card-reissue,99.024
+faiss,5,5,5,family-certificate,family-certificate,96.254
+faiss,5,5,6,birth-report,birth-report,99.487
+faiss,5,5,7,fixed-date|move-in,fixed-date,106.955
+faiss,5,5,8,,bulky-waste,111.571
+faiss,5,5,9,resident-copy,resident-copy,110.217
+faiss,5,5,10,,근거 없음,0.013
+faiss,10,1,1,move-in,move-in,125.398
+faiss,10,1,2,resident-copy,resident-copy,128.921
+faiss,10,1,3,family-certificate,seal-certificate,66.784
+faiss,10,1,4,id-card-reissue,id-card-reissue,99.396
+faiss,10,1,5,family-certificate,family-certificate,100.466
+faiss,10,1,6,birth-report,birth-report,100.629
+faiss,10,1,7,fixed-date,fixed-date,99.62
+faiss,10,1,8,,bulky-waste,104.304
+faiss,10,1,9,resident-copy,resident-copy,102.028
+faiss,10,1,10,,근거 없음,0.007
+faiss,10,3,1,move-in|death-report|birth-report,move-in,95.046
+faiss,10,3,2,resident-copy|id-card-reissue|family-certificate,resident-copy,101.897
+faiss,10,3,3,family-certificate|seal-certificate|signature-certificate,seal-certificate,38.501
+faiss,10,3,4,id-card-reissue,id-card-reissue,108.143
+faiss,10,3,5,family-certificate,family-certificate,107.616
+faiss,10,3,6,birth-report,birth-report,105.101
+faiss,10,3,7,fixed-date|move-in,fixed-date,124.942
+faiss,10,3,8,,bulky-waste,113.716
+faiss,10,3,9,resident-copy,resident-copy,110.84
+faiss,10,3,10,,근거 없음,0.013
+faiss,10,5,1,move-in|death-report|birth-report,move-in,112.34
+faiss,10,5,2,resident-copy|id-card-reissue|family-certificate|move-in,resident-copy,115.555
+faiss,10,5,3,family-certificate|seal-certificate|signature-certificate|resident-copy,seal-certificate,65.088
+faiss,10,5,4,id-card-reissue,id-card-reissue,109.39
+faiss,10,5,5,family-certificate,family-certificate,127.635
+faiss,10,5,6,birth-report,birth-report,111.048
+faiss,10,5,7,fixed-date|move-in,fixed-date,105.965
+faiss,10,5,8,,bulky-waste,98.09
+faiss,10,5,9,resident-copy,resident-copy,101.353
+faiss,10,5,10,,근거 없음,0.009
+faiss,20,1,1,move-in,move-in,97.903
+faiss,20,1,2,resident-copy,resident-copy,101.441
+faiss,20,1,3,family-certificate,seal-certificate,38.699
+faiss,20,1,4,id-card-reissue,id-card-reissue,98.089
+faiss,20,1,5,family-certificate,family-certificate,101.637
+faiss,20,1,6,birth-report,birth-report,96.723
+faiss,20,1,7,fixed-date,fixed-date,97.104
+faiss,20,1,8,,bulky-waste,100.204
+faiss,20,1,9,resident-copy,resident-copy,100.136
+faiss,20,1,10,,근거 없음,0.008
+faiss,20,3,1,move-in|death-report|birth-report,move-in,102.144
+faiss,20,3,2,resident-copy|id-card-reissue|family-certificate,resident-copy,96.149
+faiss,20,3,3,family-certificate|seal-certificate|signature-certificate,seal-certificate,42.061
+faiss,20,3,4,id-card-reissue,id-card-reissue,103.175
+faiss,20,3,5,family-certificate,family-certificate,105.19
+faiss,20,3,6,birth-report,birth-report,100.217
+faiss,20,3,7,fixed-date|move-in,fixed-date,107.054
+faiss,20,3,8,,bulky-waste,109.358
+faiss,20,3,9,resident-copy,resident-copy,100.375
+faiss,20,3,10,,근거 없음,0.016
+faiss,20,5,1,move-in|death-report|birth-report,move-in,115.636
+faiss,20,5,2,resident-copy|id-card-reissue|family-certificate|move-in,resident-copy,102.47
+faiss,20,5,3,family-certificate|seal-certificate|signature-certificate|resident-copy,seal-certificate,41.613
+faiss,20,5,4,id-card-reissue,id-card-reissue,95.909
+faiss,20,5,5,family-certificate,family-certificate,102.185
+faiss,20,5,6,birth-report,birth-report,98.838
+faiss,20,5,7,fixed-date|move-in,fixed-date,101.662
+faiss,20,5,8,,bulky-waste,117.172
+faiss,20,5,9,resident-copy,resident-copy,128.133
+faiss,20,5,10,,근거 없음,0.012
+hybrid,5,1,1,move-in,move-in,170.839
+hybrid,5,1,2,resident-copy,resident-copy,120.038
+hybrid,5,1,3,seal-certificate,seal-certificate,66.236
+hybrid,5,1,4,id-card-reissue,id-card-reissue,128.76
+hybrid,5,1,5,family-certificate,family-certificate,119.875
+hybrid,5,1,6,birth-report,birth-report,122.421
+hybrid,5,1,7,fixed-date,fixed-date,126.42
+hybrid,5,1,8,,bulky-waste,113.074
+hybrid,5,1,9,resident-copy,resident-copy,150.469
+hybrid,5,1,10,,근거 없음,0.012
+hybrid,5,3,1,move-in|death-report|birth-report,move-in,122.876
+hybrid,5,3,2,resident-copy|id-card-reissue|family-certificate,resident-copy,116.347
+hybrid,5,3,3,seal-certificate|family-certificate|signature-certificate,seal-certificate,61.354
+hybrid,5,3,4,id-card-reissue|family-certificate|seal-certificate,id-card-reissue,117.881
+hybrid,5,3,5,family-certificate,family-certificate,113.927
+hybrid,5,3,6,birth-report|signature-certificate,birth-report,130.983
+hybrid,5,3,7,fixed-date|move-in,fixed-date,119.197
+hybrid,5,3,8,,bulky-waste,106.46
+hybrid,5,3,9,resident-copy,resident-copy,106.553
+hybrid,5,3,10,,근거 없음,0.007
+hybrid,5,5,1,move-in|death-report|birth-report,move-in,112.59
+hybrid,5,5,2,resident-copy|id-card-reissue|family-certificate|move-in,resident-copy,108.103
+hybrid,5,5,3,seal-certificate|family-certificate|signature-certificate|birth-report|resident-copy,seal-certificate,49.157
+hybrid,5,5,4,id-card-reissue|family-certificate|seal-certificate|fixed-date|move-in,id-card-reissue,112.304
+hybrid,5,5,5,family-certificate,family-certificate,106.617
+hybrid,5,5,6,birth-report|signature-certificate,birth-report,112.908
+hybrid,5,5,7,fixed-date|move-in,fixed-date,112.799
+hybrid,5,5,8,,bulky-waste,108.9
+hybrid,5,5,9,resident-copy,resident-copy,102.046
+hybrid,5,5,10,,근거 없음,0.011
+hybrid,10,1,1,move-in,move-in,105.01
+hybrid,10,1,2,resident-copy,resident-copy,110.593
+hybrid,10,1,3,seal-certificate,seal-certificate,45.704
+hybrid,10,1,4,id-card-reissue,id-card-reissue,107.451
+hybrid,10,1,5,family-certificate,family-certificate,104.944
+hybrid,10,1,6,birth-report,birth-report,111.836
+hybrid,10,1,7,fixed-date,fixed-date,110.383
+hybrid,10,1,8,,bulky-waste,105.926
+hybrid,10,1,9,resident-copy,resident-copy,112.395
+hybrid,10,1,10,,근거 없음,0.007
+hybrid,10,3,1,move-in|death-report|birth-report,move-in,107.513
+hybrid,10,3,2,resident-copy|id-card-reissue|family-certificate,resident-copy,107.307
+hybrid,10,3,3,seal-certificate|family-certificate|signature-certificate,seal-certificate,48.621
+hybrid,10,3,4,id-card-reissue|family-certificate|seal-certificate,id-card-reissue,106.887
+hybrid,10,3,5,family-certificate,family-certificate,107.865
+hybrid,10,3,6,birth-report|signature-certificate,birth-report,113.981
+hybrid,10,3,7,fixed-date|move-in,fixed-date,115.873
+hybrid,10,3,8,,bulky-waste,144.644
+hybrid,10,3,9,resident-copy,resident-copy,134.661
+hybrid,10,3,10,,근거 없음,0.011
+hybrid,10,5,1,move-in|death-report|birth-report,move-in,105.825
+hybrid,10,5,2,resident-copy|id-card-reissue|family-certificate|move-in,resident-copy,124.404
+hybrid,10,5,3,seal-certificate|family-certificate|signature-certificate|birth-report|resident-copy,seal-certificate,52.289
+hybrid,10,5,4,id-card-reissue|family-certificate|seal-certificate|fixed-date|move-in,id-card-reissue,110.132
+hybrid,10,5,5,family-certificate,family-certificate,109.624
+hybrid,10,5,6,birth-report|signature-certificate,birth-report,109.367
+hybrid,10,5,7,fixed-date|move-in,fixed-date,105.636
+hybrid,10,5,8,,bulky-waste,112.009
+hybrid,10,5,9,resident-copy,resident-copy,113.682
+hybrid,10,5,10,,근거 없음,0.014
+hybrid,20,1,1,move-in,move-in,120.962
+hybrid,20,1,2,resident-copy,resident-copy,103.894
+hybrid,20,1,3,seal-certificate,seal-certificate,55.327
+hybrid,20,1,4,id-card-reissue,id-card-reissue,112.661
+hybrid,20,1,5,family-certificate,family-certificate,112.707
+hybrid,20,1,6,birth-report,birth-report,108.36
+hybrid,20,1,7,fixed-date,fixed-date,110.701
+hybrid,20,1,8,,bulky-waste,101.627
+hybrid,20,1,9,resident-copy,resident-copy,107.031
+hybrid,20,1,10,,근거 없음,0.02
+hybrid,20,3,1,move-in|death-report|birth-report,move-in,109.662
+hybrid,20,3,2,resident-copy|id-card-reissue|family-certificate,resident-copy,107.398
+hybrid,20,3,3,seal-certificate|family-certificate|signature-certificate,seal-certificate,47.53
+hybrid,20,3,4,id-card-reissue|family-certificate|seal-certificate,id-card-reissue,109.04
+hybrid,20,3,5,family-certificate,family-certificate,114.664
+hybrid,20,3,6,birth-report|signature-certificate,birth-report,105.549
+hybrid,20,3,7,fixed-date|move-in,fixed-date,110.329
+hybrid,20,3,8,,bulky-waste,102.999
+hybrid,20,3,9,resident-copy,resident-copy,111.087
+hybrid,20,3,10,,근거 없음,0.011
+hybrid,20,5,1,move-in|death-report|birth-report,move-in,107.259
+hybrid,20,5,2,resident-copy|id-card-reissue|family-certificate|move-in,resident-copy,112.021
+hybrid,20,5,3,seal-certificate|family-certificate|signature-certificate|birth-report|resident-copy,seal-certificate,53.747
+hybrid,20,5,4,id-card-reissue|family-certificate|seal-certificate|fixed-date|move-in,id-card-reissue,114.289
+hybrid,20,5,5,family-certificate,family-certificate,103.908
+hybrid,20,5,6,birth-report|signature-certificate,birth-report,109.713
+hybrid,20,5,7,fixed-date|move-in,fixed-date,112.046
+hybrid,20,5,8,,bulky-waste,145.949
+hybrid,20,5,9,resident-copy,resident-copy,108.321
+hybrid,20,5,10,,근거 없음,0.007

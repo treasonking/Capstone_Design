@@ -9,7 +9,7 @@
 로그인·기존 사용자 채팅 → /proxy/analyze (분석만, 자료 검색·모델 호출 없음)
                       → /proxy/chat (assistant=resident_center)
                       → 기존 입력 탐지·정책·Provider 직전 마스킹
-                      → 업무 키워드로 로컬 공개자료 검색
+                      → 서버 설정에 따라 기존 키워드 / Elasticsearch / FAISS / 결합 검색
                       → 기존 OpenAI Provider에 전문 역할·검색자료와 처리된 질문 전달
                       → 답변에 검색 출처 추가 → 기존 Validator → 감사 로그 → 사용자 채팅
 ```
@@ -17,7 +17,7 @@
 `/proxy/chat/stream`에서도 같은 검색과 출력 검사를 수행하며 전체 응답을 버퍼링한 후 반환한다.
 인증·관리자 토큰·서버 정책·Provider 선택은 기존 규칙을 유지한다.
 요청에서 API 키·Provider·시스템 지침을 지정할 수 없다. 미지정 `assistant`는 `general`이며 알 수 없는 값은 422로 거부한다.
-검색에는 Provider 직전 처리된 현재 질문과 이력만 사용한다. 검색자료는 고정 JSON이며 사용자 업로드·실시간 수집은 미지원이다.
+검색은 처리된 현재 질문과 후속 질문에 필요한 이전 사용자 발언을 사용한다. 기본 공개자료에 운영자가 검토한 공개 PDF·이미지의 조각을 추가할 수 있다. 사용자별 업로드 API는 제공하지 않는다.
 원문 질문·응답·시스템 지침·검색어를 감사 로그에 추가하지 않는다.
 
 ## 대화 연결
@@ -74,7 +74,7 @@ API `history`는 `user`/`assistant`가 번갈아 나오는 최대 12개 항목�
 자료 수정 후 원문을 검토하고 서버를 재시작한다. JSON은 패키지와 기존 Docker 빌드에 포함된다.
 
 서버가 검색을 수행하는 기초 RAG 방식이다. 모델 재학습·파인튜닝이나 자율 도구 호출 루프는 도입하지 않았다.
-검색은 키워드 매칭으로 표현 차이에 따른 미탐이 있다. 모델 재학습 없이 검색자료와 검사된 이력으로 문맥을 제공한다.
+기본 검색은 키워드 매칭이다. 로컬 의미 검색과 결합 검색에도 표현 차이에 따른 미탐과 무관한 문서 반환이 있다.
 법령 API·행정망·개인별 자격 조회·실제 접수 및 발급은 미구현이다.
 출처는 **검색된 참고자료**이며 모델 주장의 자동 사실검증 결과가 아니다. 근거 일치·환각·간접 인젝션 방어를 보장하지 않는다.
 Validator는 기존 출력 안전성 검사를 수행하며 행정 안내의 법적 정확성을 검증하지 않는다.
@@ -94,3 +94,46 @@ node --test frontend/demo_async.test.js
 ```
 
 이 검증은 내부 시나리오 회귀 검사이며 모델의 실제 답변 정확도나 일반적인 공격 방어 성능을 측정하는 벤치마크가 아니다.
+
+## 로컬 결합 검색 시연
+
+Python 3.12, Docker Desktop, 로컬 Ollama를 사용한다. 저장소 루트에서 실행한다.
+
+```powershell
+py -3.12 -m venv .venv-rag
+./.venv-rag/Scripts/Activate.ps1
+python -m pip install -e ".[dev,perf,eval,resident,resident-ocr]"
+docker compose -p resident-rag -f compose.resident.yml up -d --build
+ollama pull bge-m3
+ollama pull qwen2.5:1.5b
+# Elasticsearch가 준비되어 http://127.0.0.1:9200 에 응답하면 실행한다.
+python -m backend.app.services.resident_ingest --index
+$env:RESIDENT_SEARCH_MODE = "hybrid"
+$env:OLLAMA_ENABLED = "true"
+$env:OLLAMA_MODEL = "qwen2.5:1.5b"
+./scripts/run_proxy_openai.ps1
+```
+
+마지막 명령은 유효한 `OPENAI_API_KEY`와 해당 프로젝트에서 이용 가능한 `OPENAI_MODEL`이 필요하다. 별도 터미널에서 같은 환경을 활성화하고 `python frontend/dev_server.py`를 실행한 뒤 로그인하여 주민센터 안내를 선택한다. 키 없이도 아래 검색·모의 응답 시연을 실행할 수 있다.
+
+```powershell
+$env:RESIDENT_SEARCH_MODE = "hybrid"
+python -m evaluation.resident_demo reports/demo_search_local.json
+python -m evaluation.resident_answers evaluation/datasets/resident_demo.json reports/demo_answers_local.json --mock
+python -m evaluation.resident_matrix
+python -m pytest backend/tests/test_resident_egress.py backend/tests/test_resident_ingest.py -q
+```
+
+`legacy`가 기본값이다. `elastic`은 한국어 Nori 분석과 BM25, `faiss`는 로컬 Ollama BGE-M3의 정규화 벡터와 FAISS IndexFlatIP를 쓴다. `hybrid`는 두 순위와 명시된 업무 키워드 순위를 RRF 상수 60으로 합친다. 의미 유사도 하한은 0.52다. `RESIDENT_CANDIDATES`와 `RESIDENT_CONTEXT_COUNT`는 기본 10과 3이다. 모델이나 인덱스가 준비되지 않은 경우 해당 모드가 실패하며 다른 방식의 결과로 대체하지 않는다.
+
+운영자가 공개 여부와 출처를 확인한 자료만 다음처럼 변환한다. 이미지·스캔 페이지에서 신뢰도 0.85 미만인 줄이 있으면 문서 전체를 반려한다. OCR 첫 실행은 로컬 인식 모델 가중치를 내려받는다. 문자와 표의 순서를 원본과 대조한 뒤 추가한다.
+
+```powershell
+python -m backend.app.services.resident_ingest --file public-notice.pdf --id notice --region 구로구 --title "주민센터 공개 안내" --url "$officialUrl" --checked-at "$checkedDate" --output public-chunks.json
+$env:RESIDENT_PUBLIC_JSON = (Resolve-Path public-chunks.json).Path
+python -m backend.app.services.resident_ingest --index
+```
+
+각 조각은 원본 ID·페이지·시작 위치를 갖는다. 페이지 단위로 마스킹한 뒤 최대 1,200자 단위로 나누고 검색용 텍스트만 로컬 색인에 보낸다. 변경 후 서버를 재시작한다. 자료는 모든 주민센터 이용자에게 공개되는 공통 코퍼스다. 개인 서류·사용자 업로드 경로는 지원하지 않는다.
+
+주민센터 경로는 질문·이력의 기존 입력 정책을 적용한 뒤 검색하고, 검색 조각을 다시 마스킹해 사용자 입력에 인용 JSON으로 넣는다. 지침 필드는 서버 역할 설명만 담는다. Qwen은 검색 전 모호한 입력의 인젝션 보조 판정만 수행하므로 전달 조각은 0개다. 원문 위치를 확정할 수 없는 연락처는 해당 라우팅에서 차단한다. SSE 응답은 버퍼링 후 Validator를 거쳐 반환한다. [실측 표와 제한](../reports/resident_rag.md)

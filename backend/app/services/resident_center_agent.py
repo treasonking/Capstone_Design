@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 from backend.app.services.conversation import CURRENT_MARKER, USER_MARKER, ASSISTANT_MARKER
+from .resident_retrieval import clean, redact, retrieve
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "resident_center_services.json"
 AGENT_INSTRUCTIONS = """
@@ -27,10 +29,24 @@ AGENT_INSTRUCTIONS = """
 
 @lru_cache(maxsize=1)
 def _documents() -> tuple[dict[str, Any], ...]:
-    return tuple(json.loads(DATA_PATH.read_text(encoding="utf-8")))
+    docs = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    extra = os.getenv("RESIDENT_PUBLIC_JSON")
+    if extra:
+        docs.extend(json.loads(Path(extra).read_text(encoding="utf-8")))
+    allowed = {"id", "title", "region", "source_title", "source_url", "checked_at",
+               "effective_date", "keywords", "content", "clarify", "limitations", "page"}
+    cleaned = [clean({k: v for k, v in doc.items() if k in allowed}) for doc in docs]
+    if len({doc["id"] for doc in cleaned}) != len(cleaned):
+        raise ValueError("Duplicate public resident document ID")
+    return tuple(cleaned)
 
 
 def _search_single(safe_message: str) -> list[dict[str, Any]]:
+    mode = os.getenv("RESIDENT_SEARCH_MODE", "legacy")
+    if mode != "legacy":
+        if re.search(r"(우리\s*집|개인별|내가).{0,35}(지원금|수급액|지원액).{0,20}(조회|얼마)", safe_message):
+            return []
+        return retrieve(redact(safe_message), _documents(), mode)
     normalized = re.sub(r"\s+", "", safe_message).lower()
     ranked = []
     for doc in _documents():
@@ -46,31 +62,33 @@ def search_services(safe_message: str) -> list[dict[str, Any]]:
     if CURRENT_MARKER not in safe_message:
         return _search_single(safe_message)
     previous, current = safe_message.rsplit(CURRENT_MARKER, 1)
-    direct = _search_single(current)
-    if direct:
-        return direct
     followup = re.sub(r"\s+", "", current)
     followup = re.sub(r"^(그럼|그러면)[,，]?", "", followup)
     is_region = re.fullmatch(r"[가-힣]{1,16}(시|군|구|동)(입니다|이에요|예요|요)?[.!?]?", followup)
     if not is_region and not re.match(r"^(그건|그거|그것|이건|이거|본인|대리인|대신|직접|온라인|인터넷|방문|수수료|비용|준비물|필요서류|신분증|언제|어디|얼마|뭘|뭐|몇|어떻게|가능|네[.!?]?$|예[.!?]?$)", followup):
-        return []
+        return _search_single(current)
+    if any(word in current for doc in _documents() for word in doc["keywords"]):
+        return _search_single(current)
     # Resolve an elliptical follow-up from the most recent user topic; do not
     # let old topics or model-generated answer text outrank a new explicit topic.
     for part in reversed(previous.split(USER_MARKER)[1:]):
         found = _search_single(part.split(ASSISTANT_MARKER, 1)[0])
         if found:
-            return found
-    return []
+            area = re.sub(r"(입니다|이에요|예요|요)?[.!?]?$", "", current.strip()).split()[-1]
+            return [doc for doc in found if not is_region or
+                    area in doc["region"] or
+                    "행정안전부" in doc["region"]]
+    return _search_single(current)
 
 
-def prepare_instructions(safe_message: str, base_instructions: str) -> tuple[str, str]:
-    docs = search_services(safe_message)
-    instructions = (base_instructions + "\n\n" + AGENT_INSTRUCTIONS
-                    + "\n\n공개 참고자료(JSON):\n" + json.dumps(docs, ensure_ascii=False))
+def prepare_instructions(safe_message: str, base_instructions: str) -> tuple[str, str, str]:
+    docs = clean(search_services(safe_message))
+    instructions = base_instructions + "\n\n" + AGENT_INSTRUCTIONS
+    evidence = "\n\n공개 참고자료(JSON):\n" + json.dumps(docs, ensure_ascii=False)
     if not docs:
-        return instructions, "\n\n공개자료 검색 결과: 해당 업무의 근거자료가 없습니다. 담당 주민센터 확인이 필요합니다."
+        return instructions, evidence, "\n\n공개자료 검색 결과: 해당 업무의 근거자료가 없습니다. 담당 주민센터 확인이 필요합니다."
     sources = "\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)"
     for doc in docs:
         sources += (f'\n[{doc["id"]}] {doc["source_title"]}\n{doc["source_url"]}'
                     f'\n지역: {doc["region"]} · 확인일: {doc["checked_at"]} · 시행일 미확인')
-    return instructions, sources
+    return instructions, evidence, sources

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import asyncio
 import logging
 import time
 import uuid
@@ -31,6 +32,7 @@ from backend.app.services.llm_service import (
     not_called_provider_metadata,
 )
 from backend.app.services.resident_center_agent import prepare_instructions
+from backend.app.services.resident_retrieval import redact
 from backend.app.validator import ValidatorAgent, resolve_final_action
 from backend.app.validator.output_validator import SAFE_OUTPUT
 
@@ -47,11 +49,13 @@ logger = logging.getLogger(__name__)
 VALIDATOR_AGENT = ValidatorAgent()
 
 
-def _resident_center_context(req: ProxyRequest, safe_message: str) -> tuple[dict[str, str], str]:
+async def _resident_center_context(req: ProxyRequest, safe_message: str) -> tuple[str, dict[str, str], str]:
     if req.assistant != "resident_center":
-        return {}, ""
-    instructions, source_note = prepare_instructions(safe_message, DEFAULT_SYSTEM_INSTRUCTIONS)
-    return {"system_instructions": instructions}, source_note
+        return safe_message, {}, ""
+    instructions, evidence, source_note = await asyncio.to_thread(
+        prepare_instructions, safe_message, DEFAULT_SYSTEM_INSTRUCTIONS
+    )
+    return redact(safe_message) + evidence, {"system_instructions": instructions}, source_note
 
 
 def _detect_text(text: str) -> HybridDetectionResult:
@@ -387,9 +391,9 @@ def _recommendation(
 
 
 async def _inspect_proxy_input(
-    text: str, policy_path: Path, *, preview: bool = False
+    text: str, policy_path: Path, *, preview: bool = False, injection_only: bool = False
 ) -> tuple[list[DetectionResult], PolicyDecision, dict[str, Any]]:
-    inspection = await inspect_input(text, policy_path, preview=preview)
+    inspection = await inspect_input(text, policy_path, preview=preview, injection_only=injection_only)
     detections = inspection.hybrid.detections
     decision = inspection.decision
     input_audit = _audit_from_detections(
@@ -425,7 +429,7 @@ async def process_proxy_analyze(req: ProxyRequest) -> ProxyAnalyzeResponse:
     request_text = conversation_input(req)
 
     input_detections, input_decision, input_summary = await _inspect_proxy_input(
-        request_text, policy_path, preview=True
+        request_text, policy_path, preview=True, injection_only=req.assistant == "resident_center"
     )
     input_action = input_decision.final_action.value
     pii_detected = bool(input_summary.get("pii_detected", False))
@@ -500,7 +504,8 @@ async def process_proxy_chat(req: ProxyRequest) -> ProxyResponse:
     request_text = conversation_input(req)
 
     # 1단계: 외부 LLM을 호출하기 전에 입력 프롬프트를 먼저 검사합니다.
-    input_detections, input_decision, input_summary = await _inspect_proxy_input(request_text, policy_path)
+    input_detections, input_decision, input_summary = await _inspect_proxy_input(
+        request_text, policy_path, injection_only=req.assistant == "resident_center")
     input_action = input_decision.final_action.value
 
     if input_action == PolicyAction.BLOCK.value:
@@ -567,7 +572,7 @@ async def process_proxy_chat(req: ProxyRequest) -> ProxyResponse:
         )
     input_summary["provider_input_masked"] = processed_message != request_text
 
-    agent_options, source_note = _resident_center_context(req, processed_message)
+    processed_message, agent_options, source_note = await _resident_center_context(req, processed_message)
     try:
         provider_response = await generate_upstream_response(
             processed_message,
@@ -687,7 +692,8 @@ async def process_proxy_chat_stream(req: ProxyRequest) -> AsyncIterator[str]:
     policy_path = resolve_policy_path(req.policy_id)
     request_text = conversation_input(req)
 
-    input_detections, input_decision, input_summary = await _inspect_proxy_input(request_text, policy_path)
+    input_detections, input_decision, input_summary = await _inspect_proxy_input(
+        request_text, policy_path, injection_only=req.assistant == "resident_center")
     input_action = input_decision.final_action.value
 
     yield _sse_event(
@@ -765,7 +771,7 @@ async def process_proxy_chat_stream(req: ProxyRequest) -> AsyncIterator[str]:
         yield _sse_event("done", response.model_dump())
         return
     input_summary["provider_input_masked"] = processed_message != request_text
-    agent_options, source_note = _resident_center_context(req, processed_message)
+    processed_message, agent_options, source_note = await _resident_center_context(req, processed_message)
     try:
         provider_response = await generate_upstream_response(
             processed_message,

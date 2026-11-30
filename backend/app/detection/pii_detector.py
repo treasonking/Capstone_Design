@@ -68,6 +68,11 @@ _PII_PATTERNS: list[tuple[str, str, re.Pattern[str], float]] = [
     ),
 ]
 
+_OCR_FIELD = re.compile(
+    r"(?P<label>전화번호|휴대전화|연락처|주민등록번호|주민번호)[ ]*(?:은|는|[:=])?[ ]*"
+    r"(?P<value>[0-9](?:[ -]?[0-9]){9,12})(?![ -]?[0-9])"
+)
+
 _ACCOUNT_CONTEXT_TERMS = (
     "계좌",
     "계좌번호",
@@ -387,9 +392,20 @@ def detect_pii(text: str) -> list[DetectionResult]:
     results: list[DetectionResult] = []
     results.extend(_intent_detections(text))
     results.extend(_obfuscated_email_detections(text))
+    for match in _OCR_FIELD.finditer(text):
+        raw = match["value"]
+        digits = re.sub(r"[^0-9]", "", raw)
+        rrn = match["label"] in {"주민번호", "주민등록번호"}
+        valid = r"[0-9]{6}[1-4][0-9]{6}" if rrn else r"01[016789][0-9]{7,8}"
+        if " " in raw and re.fullmatch(valid, digits):
+            reason = ReasonCode.PII_RRN_DETECTED if rrn else ReasonCode.PII_PHONE_DETECTED
+            results.append(DetectionResult(DetectorType.PII, "RRN" if rrn else "PHONE",
+                                           reason.value, *match.span("value"), raw, score=0.95))
     for category, reason_code, pattern, score in _PII_PATTERNS:
         for match in pattern.finditer(text):
             matched_text = match.group(0)
+            if _overlaps(results, match.start(), match.end()):
+                continue
 
             match_context = _context(text, match.start(), match.end())
             if category.startswith("PHONE"):

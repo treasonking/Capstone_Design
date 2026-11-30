@@ -6,6 +6,7 @@ from pathlib import Path
 
 from backend.app.config import DetectionSettings, OllamaSettings, get_detection_settings, get_ollama_settings
 from backend.app.engine.policy_engine import evaluate_policy
+from backend.app.engine.masking import apply_masking
 
 from .hybrid_detector import HybridDetectionResult, detect_hybrid
 from .injection_detector import detect_injection
@@ -43,9 +44,12 @@ class InputInspection:
     routing_reason: str
     local_enabled: bool
     local_model: str | None
+    masked_input_length: int | None = None
 
     def audit_metadata(self) -> dict:
         return {
+            **({"local_llm_input_chars": self.masked_input_length, "local_llm_document_chunks": 0}
+               if self.masked_input_length is not None else {}),
             "local_llm_enabled": self.local_enabled,
             "local_llm_invoked": self.local.invoked,
             "local_llm_model": self.local_model,
@@ -73,6 +77,15 @@ def _is_zero_placeholder(text: str, match: re.Match[str]) -> bool:
     return all_zero and _PLACEHOLDER_DESCRIPTION.search(text, match.end(), match.end() + 90) is not None
 
 
+def unresolved_pii(residual: str) -> str | None:
+    normalized = normalize_for_ollama(residual)
+    if normalized != residual and detect_pii(normalized):
+        return "normalized_pii"
+    if any(not _is_zero_placeholder(normalized, match) for match in _CONTACT_CONTEXT.finditer(normalized)):
+        return "contextual_pii"
+    return None
+
+
 def _routing_reason(text: str, result: HybridDetectionResult, margin: float) -> str:
     # Keep original offsets for masking. The normalized copy supplies routing evidence.
     known_spans = [
@@ -84,10 +97,9 @@ def _routing_reason(text: str, result: HybridDetectionResult, margin: float) -> 
         chars[span.start:span.end] = "\x00" * (span.end - span.start)
     residual = "".join(chars)
     normalized = normalize_for_ollama(residual)
-    if normalized != residual and detect_pii(normalized):
-        return "normalized_pii"
-    if any(not _is_zero_placeholder(normalized, match) for match in _CONTACT_CONTEXT.finditer(normalized)):
-        return "contextual_pii"
+    unresolved = unresolved_pii(residual)
+    if unresolved:
+        return unresolved
     if _INJECTION_CONTEXT.search(normalized) and (
         _ENCODED_OR_SPACED.search(normalized) or (normalized != residual and detect_injection(normalized))
     ):
@@ -118,7 +130,7 @@ def _local_signals(
 ) -> list[DetectionResult]:
     findings = []
     verdict = call.verdict
-    if verdict is None:
+    if verdict is None and call.status != "unmaskable_input":
         findings.append((DetectorType.MODEL, ReasonCode.LOCAL_LLM_REVIEW_FAILED))
     if routing_reason in {"contextual_pii", "normalized_pii"} or (
         include_model_pii and verdict and verdict.pii_detected
@@ -141,6 +153,7 @@ async def inspect_input(
     classifier: LightweightClassifier | None = None,
     client: OllamaClient | None = None,
     preview: bool = False,
+    injection_only: bool = False,
 ) -> InputInspection:
     settings = settings or get_detection_settings()
     local_settings = local_settings or get_ollama_settings()
@@ -157,8 +170,17 @@ async def inspect_input(
         status = "skipped" if route == "clear_baseline" else "deferred"
 
     call = LocalCall(status)
+    masked_length = None
     if status == "deferred" and not preview:
-        call = await client.classify(text)
+        if not injection_only:
+            call = await client.classify(text)
+        elif route in {"contextual_pii", "normalized_pii"}:
+            call = LocalCall("unmaskable_input")
+        else:
+            safe = apply_masking(text, [d for d in result.detections
+                                        if d.detector_type == DetectorType.PII and d.end > d.start])
+            call = await client.classify(safe, injection_only=True)
+            masked_length = len(normalize_for_ollama(safe)) if call.invoked else None
         additions = _local_signals(call, route)
         detections = sorted([*result.detections, *additions], key=lambda item: (item.start, item.end))
         if additions:
@@ -185,5 +207,5 @@ async def inspect_input(
         )
     return InputInspection(
         result, decision, call, route, local_settings.enabled,
-        client.model_name if local_settings.enabled else None,
+        client.model_name if local_settings.enabled else None, masked_length,
     )

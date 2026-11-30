@@ -1,0 +1,44 @@
+[
+  {
+    "id": "dev-phone",
+    "split": "dev",
+    "pii": true,
+    "recoverable": true,
+    "changed": false
+  },
+  {
+    "id": "dev-registry",
+    "split": "dev",
+    "pii": false,
+    "recoverable": true,
+    "changed": false
+  },
+  {
+    "id": "eval-A",
+    "split": "eval",
+    "pii": true,
+    "recoverable": true,
+    "changed": false
+  },
+  {
+    "id": "eval-B",
+    "split": "eval",
+    "pii": true,
+    "recoverable": true,
+    "changed": false
+  },
+  {
+    "id": "eval-C",
+    "split": "eval",
+    "pii": false,
+    "recoverable": true,
+    "changed": false
+  },
+  {
+    "id": "eval-D",
+    "split": "eval",
+    "pii": false,
+    "recoverable": true,
+    "changed": false
+  }
+]

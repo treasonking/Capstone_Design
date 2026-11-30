@@ -1,0 +1,11 @@
+services:
+  resident-search:
+    build:
+      context: .
+      dockerfile: Dockerfile.resident-search
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:9200:9200"

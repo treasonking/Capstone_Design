@@ -1,6 +1,12 @@
 import pytest
 
-from backend.app.services.resident_ingest import pages
+from backend.app.services.resident_ingest import pages, reading_order
+
+
+def test_wide_ocr_gap_is_a_column_boundary():
+    def word(x, text):
+        return ([[x, 0], [x+25, 0], [x+25, 12], [x, 12]], (text, 0.99))
+    assert reading_order([word(70, "5678"), word(0, "010")]) == "010\t5678"
 
 
 def test_pdf_page_order_and_scan_routing(tmp_path):

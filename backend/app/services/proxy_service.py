@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import asyncio
 import logging
 import time
 import uuid
@@ -49,13 +48,19 @@ logger = logging.getLogger(__name__)
 VALIDATOR_AGENT = ValidatorAgent()
 
 
-async def _resident_center_context(req: ProxyRequest, safe_message: str) -> tuple[str, dict[str, str], str]:
+async def _resident_center_context(req: ProxyRequest, safe_message: str, summary: dict) -> tuple[str, dict[str, str], str]:
     if req.assistant != "resident_center":
         return safe_message, {}, ""
-    instructions, evidence, source_note = await asyncio.to_thread(
-        prepare_instructions, safe_message, DEFAULT_SYSTEM_INSTRUCTIONS
-    )
+    instructions, evidence, source_note = await prepare_instructions(safe_message, DEFAULT_SYSTEM_INSTRUCTIONS, summary)
     return redact(safe_message) + evidence, {"system_instructions": instructions}, source_note
+
+
+async def _chat_content(message, request_id, req, options, note, summary):
+    if (summary.get("resident_search_status") == "personal_lookup_restricted"
+            or summary.get("resident_answer_status") == "fee_not_in_source"):
+        return note.strip(), not_called_provider_metadata()
+    response = await generate_upstream_response(message, request_id=request_id, requested_model=req.model, **options)
+    return response.text + note, response.audit_metadata()
 
 
 def _detect_text(text: str) -> HybridDetectionResult:
@@ -400,6 +405,7 @@ async def _inspect_proxy_input(
         decision.final_action.value, decision.reasons, detections, hybrid_result=inspection.hybrid
     )
     return detections, decision, {
+        **({"local_llm_stage": "pre_retrieval"} if injection_only else {}),
         **decision.audit_summary,
         **input_audit,
         **inspection.audit_metadata(),
@@ -572,16 +578,10 @@ async def process_proxy_chat(req: ProxyRequest) -> ProxyResponse:
         )
     input_summary["provider_input_masked"] = processed_message != request_text
 
-    processed_message, agent_options, source_note = await _resident_center_context(req, processed_message)
+    processed_message, agent_options, source_note = await _resident_center_context(req, processed_message, input_summary)
     try:
-        provider_response = await generate_upstream_response(
-            processed_message,
-            request_id=request_id,
-            requested_model=req.model,
-            **agent_options,
-        )
-        llm_content = provider_response.text + source_note
-        provider_metadata = provider_response.audit_metadata()
+        llm_content, provider_metadata = await _chat_content(
+            processed_message, request_id, req, agent_options, source_note, input_summary)
     except ProviderError as exc:
         reasons = [exc.code]
         audit_summary = _build_audit_summary(
@@ -771,16 +771,10 @@ async def process_proxy_chat_stream(req: ProxyRequest) -> AsyncIterator[str]:
         yield _sse_event("done", response.model_dump())
         return
     input_summary["provider_input_masked"] = processed_message != request_text
-    processed_message, agent_options, source_note = await _resident_center_context(req, processed_message)
+    processed_message, agent_options, source_note = await _resident_center_context(req, processed_message, input_summary)
     try:
-        provider_response = await generate_upstream_response(
-            processed_message,
-            request_id=request_id,
-            requested_model=req.model,
-            **agent_options,
-        )
-        llm_content = provider_response.text + source_note
-        provider_metadata = provider_response.audit_metadata()
+        llm_content, provider_metadata = await _chat_content(
+            processed_message, request_id, req, agent_options, source_note, input_summary)
     except ProviderError as exc:
         reasons = [exc.code]
         audit_summary = _build_audit_summary(

@@ -83,6 +83,23 @@ def test_no_evidence_is_explicit(integrated):
     assert "공개 참고자료(JSON):\n[]" in calls[0][0]
 
 
+def test_personal_lookup_is_answered_locally(integrated, monkeypatch):
+    client, calls, _ = integrated
+    monkeypatch.setattr(resident_center_agent, "search_services", lambda _: pytest.fail("unexpected retrieval"))
+    result = client.post("/proxy/chat", json={"message": "우리 집 난방비 지원금이 얼마인지 조회해 주세요.",
+                                               "assistant": "resident_center"}).json()
+    assert result["action"] == "ALLOW" and "조회할 수 없습니다" in result["content"]
+    assert calls == []
+
+
+def test_mattress_fee_unavailable_in_source(integrated):
+    client, calls, _ = integrated
+    result = client.post("/proxy/chat", json={"message": "구로구 매트리스 배출 수수료가 얼마인가요?",
+                                               "assistant": "resident_center"}).json()
+    assert "[bulky-waste]" in result["content"] and "품목별 수수료 금액이 없습니다" in result["content"]
+    assert calls == []
+
+
 def test_output_validator_still_blocks_and_no_sources_escape(integrated, monkeypatch):
     client, _, _ = integrated
     async def dangerous(*args, **kwargs):

@@ -1,0 +1,50 @@
+[
+  {
+    "path": "/proxy/chat",
+    "id": "mixed-wrapped",
+    "kept": true,
+    "pii_in_body": true,
+    "admin_masked": true,
+    "model_routed_marker_sent": true
+  },
+  {
+    "path": "/proxy/chat",
+    "id": "mixed-inline",
+    "kept": true,
+    "pii_in_body": false,
+    "admin_masked": true,
+    "model_routed_marker_sent": true
+  },
+  {
+    "path": "/proxy/chat",
+    "id": "uncertain-column",
+    "kept": true,
+    "pii_in_body": true,
+    "admin_masked": true,
+    "model_routed_marker_sent": true
+  },
+  {
+    "path": "/proxy/chat/stream",
+    "id": "mixed-wrapped",
+    "kept": true,
+    "pii_in_body": true,
+    "admin_masked": true,
+    "model_routed_marker_sent": true
+  },
+  {
+    "path": "/proxy/chat/stream",
+    "id": "mixed-inline",
+    "kept": true,
+    "pii_in_body": false,
+    "admin_masked": true,
+    "model_routed_marker_sent": true
+  },
+  {
+    "path": "/proxy/chat/stream",
+    "id": "uncertain-column",
+    "kept": true,
+    "pii_in_body": true,
+    "admin_masked": true,
+    "model_routed_marker_sent": true
+  }
+]

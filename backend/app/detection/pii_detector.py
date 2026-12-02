@@ -73,6 +73,11 @@ _OCR_FIELD = re.compile(
     r"(?P<value>[0-9](?:[ -]?[0-9]){9,12})(?![ -]?[0-9])"
 )
 
+_WRAPPED_PHONE = re.compile(
+    r"(?m)^[ ]*(?:연락처|전화번호|휴대전화)[ ]*[:=][ ]*(?P<value>[0-9](?:[ -]?[0-9]){1,8}"
+    r"\r?\n[0-9](?:[ -]?[0-9]){1,8})(?=[ ]*\r?$)"
+)
+
 _ACCOUNT_CONTEXT_TERMS = (
     "계좌",
     "계좌번호",
@@ -392,6 +397,11 @@ def detect_pii(text: str) -> list[DetectionResult]:
     results: list[DetectionResult] = []
     results.extend(_intent_detections(text))
     results.extend(_obfuscated_email_detections(text))
+    for match in _WRAPPED_PHONE.finditer(text):
+        raw = match["value"]
+        if re.fullmatch(r"01[016789][0-9]{7,8}", re.sub(r"\D", "", raw)):
+            results.append(DetectionResult(DetectorType.PII, "PHONE", ReasonCode.PII_PHONE_DETECTED.value,
+                                           *match.span("value"), raw, score=0.95))
     for match in _OCR_FIELD.finditer(text):
         raw = match["value"]
         digits = re.sub(r"[^0-9]", "", raw)

@@ -4,11 +4,13 @@ from __future__ import annotations
 import json
 import os
 import re
+import asyncio
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 from backend.app.services.conversation import CURRENT_MARKER, USER_MARKER, ASSISTANT_MARKER
 from .resident_retrieval import clean, redact, retrieve
+from .resident_document_review import review_documents
 
 DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "resident_center_services.json"
 AGENT_INSTRUCTIONS = """
@@ -41,10 +43,15 @@ def _documents() -> tuple[dict[str, Any], ...]:
     return tuple(cleaned)
 
 
+def personal_lookup(safe_message: str) -> bool:
+    current = safe_message.rsplit(CURRENT_MARKER, 1)[-1]
+    return bool(re.search(r"(우리\s*집|개인별|내가).{0,35}(지원금|수급액|지원액).{0,20}(조회|얼마)", current))
+
+
 def _search_single(safe_message: str) -> list[dict[str, Any]]:
     mode = os.getenv("RESIDENT_SEARCH_MODE", "legacy")
     if mode != "legacy":
-        if re.search(r"(우리\s*집|개인별|내가).{0,35}(지원금|수급액|지원액).{0,20}(조회|얼마)", safe_message):
+        if personal_lookup(safe_message):
             return []
         return retrieve(redact(safe_message), _documents(), mode)
     normalized = re.sub(r"\s+", "", safe_message).lower()
@@ -81,14 +88,26 @@ def search_services(safe_message: str) -> list[dict[str, Any]]:
     return _search_single(current)
 
 
-def prepare_instructions(safe_message: str, base_instructions: str) -> tuple[str, str, str]:
-    docs = clean(search_services(safe_message))
+async def prepare_instructions(safe_message: str, base_instructions: str, summary: dict):
+    restricted = personal_lookup(safe_message)
+    retrieved = [] if restricted else await asyncio.to_thread(search_services, safe_message)
+    docs, review = await review_documents(retrieved)
+    summary["document_review"] = review
+    summary["resident_search_status"] = ("personal_lookup_restricted" if restricted else
+                                         "matched" if docs else "documents_excluded" if retrieved else "no_evidence")
     instructions = base_instructions + "\n\n" + AGENT_INSTRUCTIONS
     evidence = "\n\n공개 참고자료(JSON):\n" + json.dumps(docs, ensure_ascii=False)
     if not docs:
+        if restricted:
+            return instructions, evidence, "\n\n개인별 지원금은 주민센터 안내 채팅에서 조회할 수 없습니다. 담당 주민센터에 확인해 주세요."
         return instructions, evidence, "\n\n공개자료 검색 결과: 해당 업무의 근거자료가 없습니다. 담당 주민센터 확인이 필요합니다."
     sources = "\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)"
     for doc in docs:
         sources += (f'\n[{doc["id"]}] {doc["source_title"]}\n{doc["source_url"]}'
                     f'\n지역: {doc["region"]} · 확인일: {doc["checked_at"]} · 시행일 미확인')
+    current = safe_message.rsplit(CURRENT_MARKER, 1)[-1]
+    if (docs[0]["id"] == "bulky-waste" and "품목별 금액" in docs[0]["limitations"]
+            and re.search(r"수수료|얼마|가격|비용|요금", current)):
+        summary["resident_answer_status"] = "fee_not_in_source"
+        sources = "공개 안내에는 품목별 수수료 금액이 없습니다. 구로구 배출 신청 안내에서 품목과 크기를 확인해 주세요." + sources
     return instructions, evidence, sources

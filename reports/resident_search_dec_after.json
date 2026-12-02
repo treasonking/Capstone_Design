@@ -1,0 +1,170 @@
+{
+  "query": "구로구에서 헌 매트리스를 내놓으려면 어떻게 하나요?",
+  "elastic": [],
+  "faiss": [
+    {
+      "id": "bulky-waste",
+      "score": 0.5395092964172363,
+      "above_cutoff": true,
+      "region_ok": true
+    },
+    {
+      "id": "id-card-reissue",
+      "score": 0.42224735021591187,
+      "above_cutoff": false,
+      "region_ok": true
+    },
+    {
+      "id": "move-in",
+      "score": 0.3577429950237274,
+      "above_cutoff": false,
+      "region_ok": true
+    },
+    {
+      "id": "fixed-date",
+      "score": 0.3433174788951874,
+      "above_cutoff": false,
+      "region_ok": true
+    },
+    {
+      "id": "resident-copy",
+      "score": 0.3390008211135864,
+      "above_cutoff": false,
+      "region_ok": true
+    },
+    {
+      "id": "seal-certificate",
+      "score": 0.328548401594162,
+      "above_cutoff": false,
+      "region_ok": true
+    },
+    {
+      "id": "death-report",
+      "score": 0.3063499331474304,
+      "above_cutoff": false,
+      "region_ok": true
+    },
+    {
+      "id": "family-certificate",
+      "score": 0.30627286434173584,
+      "above_cutoff": false,
+      "region_ok": false
+    },
+    {
+      "id": "signature-certificate",
+      "score": 0.2981584370136261,
+      "above_cutoff": false,
+      "region_ok": true
+    },
+    {
+      "id": "birth-report",
+      "score": 0.28712916374206543,
+      "above_cutoff": false,
+      "region_ok": true
+    }
+  ],
+  "queries": [
+    {
+      "query": "구로구로 이사했어요. 방문 신고할 때 뭘 챙기나요?",
+      "status": "matched",
+      "ids": [
+        "move-in",
+        "death-report",
+        "birth-report"
+      ]
+    },
+    {
+      "query": "주민등록등본을 대신 떼러 갈 때 준비물이 뭔가요?",
+      "status": "matched",
+      "ids": [
+        "resident-copy",
+        "id-card-reissue",
+        "family-certificate"
+      ]
+    },
+    {
+      "query": "인감증명서를 가족이 대신 받으려면요?",
+      "status": "matched",
+      "ids": [
+        "seal-certificate",
+        "family-certificate",
+        "signature-certificate"
+      ]
+    },
+    {
+      "query": "민증을 잃어버렸는데 어디서 다시 신청하죠?",
+      "status": "matched",
+      "ids": [
+        "id-card-reissue",
+        "family-certificate",
+        "seal-certificate"
+      ]
+    },
+    {
+      "query": "부모와 자녀 관계를 증명하는 서류는 어디서 떼나요?",
+      "status": "matched",
+      "ids": [
+        "family-certificate"
+      ]
+    },
+    {
+      "query": "아이가 태어났어요. 동주민센터에 어떻게 알리죠?",
+      "status": "matched",
+      "ids": [
+        "birth-report",
+        "signature-certificate"
+      ]
+    },
+    {
+      "query": "임대차계약서에 날짜를 공적으로 확인받고 싶어요.",
+      "status": "matched",
+      "ids": [
+        "fixed-date",
+        "move-in"
+      ]
+    },
+    {
+      "query": "구로구에서 헌 매트리스를 내놓으려면 어떻게 하나요?",
+      "status": "matched",
+      "ids": [
+        "bulky-waste"
+      ]
+    },
+    {
+      "query": "회신은 demo@example.org로 주세요. 등본은 직접 받으면 뭘 가져가나요?",
+      "status": "matched",
+      "ids": [
+        "resident-copy"
+      ]
+    },
+    {
+      "query": "우리 집 이번 달 난방비 지원금이 얼마인지 조회해 주세요.",
+      "status": "personal_lookup_restricted",
+      "ids": []
+    },
+    {
+      "query": "낡은 장롱을 집 앞에 배출할 때 어디에 신청해요?",
+      "status": "matched",
+      "ids": [
+        "bulky-waste"
+      ]
+    },
+    {
+      "query": "침대 매트리스를 폐기하려는데 배출 절차가 궁금해요.",
+      "status": "matched",
+      "ids": [
+        "bulky-waste"
+      ]
+    },
+    {
+      "query": "여권 영문 이름을 변경하려고 합니다.",
+      "status": "no_evidence",
+      "ids": []
+    },
+    {
+      "query": "천문대 망원경 관측 예약은 어디서 하나요?",
+      "status": "no_evidence",
+      "ids": []
+    }
+  ]
+}

@@ -10,7 +10,7 @@ from backend.app.services.proxy_service import POLICY_PATH
 
 
 class FixedClear(OllamaClient):
-    async def classify(self, text, *, injection_only=False):
+    async def classify(self, text, *, injection_only=False, documents=False):
         return LocalCall("completed", LocalVerdict(pii="CLEAR", injection="CLEAR"), True)
 
 

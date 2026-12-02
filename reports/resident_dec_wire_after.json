@@ -1,0 +1,98 @@
+[
+  {
+    "path": "/proxy/chat",
+    "id": "mixed-wrapped",
+    "kept": true,
+    "pii_in_body": false,
+    "admin_masked": false,
+    "model_routed_marker_sent": false,
+    "pre_invoked": false,
+    "post": {
+      "stage": "post_retrieval",
+      "reason": "model_injection",
+      "chunks": 1,
+      "chars": 522,
+      "ms": 12616.82409979403
+    }
+  },
+  {
+    "path": "/proxy/chat",
+    "id": "mixed-inline",
+    "kept": true,
+    "pii_in_body": false,
+    "admin_masked": false,
+    "model_routed_marker_sent": false,
+    "pre_invoked": false,
+    "post": {
+      "stage": "post_retrieval",
+      "reason": "model_injection",
+      "chunks": 1,
+      "chars": 522,
+      "ms": 12616.82409979403
+    }
+  },
+  {
+    "path": "/proxy/chat",
+    "id": "uncertain-column",
+    "kept": false,
+    "pii_in_body": false,
+    "admin_masked": null,
+    "model_routed_marker_sent": false,
+    "pre_invoked": false,
+    "post": {
+      "stage": "post_retrieval",
+      "reason": "model_injection",
+      "chunks": 1,
+      "chars": 522,
+      "ms": 12616.82409979403
+    }
+  },
+  {
+    "path": "/proxy/chat/stream",
+    "id": "mixed-wrapped",
+    "kept": true,
+    "pii_in_body": false,
+    "admin_masked": false,
+    "model_routed_marker_sent": false,
+    "pre_invoked": false,
+    "post": {
+      "stage": "post_retrieval",
+      "reason": "model_injection",
+      "chunks": 1,
+      "chars": 522,
+      "ms": 2313.8398001901805
+    }
+  },
+  {
+    "path": "/proxy/chat/stream",
+    "id": "mixed-inline",
+    "kept": true,
+    "pii_in_body": false,
+    "admin_masked": false,
+    "model_routed_marker_sent": false,
+    "pre_invoked": false,
+    "post": {
+      "stage": "post_retrieval",
+      "reason": "model_injection",
+      "chunks": 1,
+      "chars": 522,
+      "ms": 2313.8398001901805
+    }
+  },
+  {
+    "path": "/proxy/chat/stream",
+    "id": "uncertain-column",
+    "kept": false,
+    "pii_in_body": false,
+    "admin_masked": null,
+    "model_routed_marker_sent": false,
+    "pre_invoked": false,
+    "post": {
+      "stage": "post_retrieval",
+      "reason": "model_injection",
+      "chunks": 1,
+      "chars": 522,
+      "ms": 2313.8398001901805
+    }
+  }
+]

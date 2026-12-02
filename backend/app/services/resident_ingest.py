@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .resident_retrieval import clean, create_elastic, searchable
+from .resident_retrieval import clean, create_elastic, redact_document, searchable
 
 
 def reading_order(rows):
@@ -14,8 +14,18 @@ def reading_order(rows):
         center = (top + bottom) / 2
         if not lines or abs(center - lines[-1][0]) > (bottom - top) * 0.55:
             lines.append((center, []))
-        lines[-1][1].append((min(x for x, _ in box), word))
-    return "\n".join(" ".join(word for _, word in sorted(words)) for _, words in lines)
+        lines[-1][1].append((min(x for x, _ in box), max(x for x, _ in box), bottom - top, word))
+    rendered = []
+    for _, words in lines:
+        parts = []
+        previous_right = None
+        for left, right, height, word in sorted(words):
+            if previous_right is not None:
+                parts.append("\t" if left - previous_right > 2 * height else " ")
+            parts.append(word)
+            previous_right = right
+        rendered.append("".join(parts))
+    return "\n".join(rendered)
 
 
 def pages(path, ocr=None):
@@ -65,7 +75,7 @@ def main():
         parser.error("Provide id, region, title, url, checked-at and output")
     docs = []
     for page, text in pages(args.file):
-        text = clean(text)
+        text = redact_document(text)
         if text == "[비공개]":
             raise ValueError("Document requires manual privacy review")
         for start in range(0, len(text), 1200):

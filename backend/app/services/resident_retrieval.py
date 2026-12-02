@@ -13,6 +13,37 @@ from backend.app.detection.ollama_detector import normalize_for_ollama
 from backend.app.detection.adaptive_detector import unresolved_pii
 
 
+_CONTACT_WRAP = re.compile(
+    r"(?m)^[ ]*(?:연락처|전화번호|휴대전화)[ ]*[:=][ ]*(?P<head>[0-9][0-9 -]*)\r?\n"
+    r"(?P<tail>[ ]*[0-9][0-9 -]*)(?=\r?$)"
+)
+_ADMIN_FIELD = re.compile(r"(?m)(?:^|[;|/])[ ]*(?:문서번호|접수번호)[ ]*[:=][ ]*"
+                          r"(?P<id>01[016789][0-9]{7,8})(?=[ ]*(?:[;|/]|\r?$))")
+
+
+def redact_document(text):
+    for match in reversed(list(_CONTACT_WRAP.finditer(text))):
+        value = text[match.start("head"):match.end("tail")]
+        if (not re.fullmatch(r"01[016789][0-9]{7,8}", re.sub(r"\D", "", value))
+                or "  " in value.strip() or re.match(r"\r?\n[ \t]*\d", text[match.end():])):
+            return "[비공개]"
+        text = text[:match.start("head")] + "[전화번호 마스킹]" + text[match.end("tail"):]
+    # An incomplete labelled number followed by another cell cannot be safely segmented.
+    for field in re.finditer(r"(?:연락처|전화번호|휴대전화)[ ]*[:=][ ]*([0-9][0-9 -]*)[\t|\r\n]", text):
+        if len(re.sub(r"\D", "", field[1])) < 10:
+            return "[비공개]"
+    if re.search(r"(?m)(?:^|[^0-9])0[ -]?1[ -]?[016789][0-9 -]{0,12}(?:\r?\n|\t|\|)[ \t]*\d", text):
+        return "[비공개]"
+    # Inspect the gaps independently. An administrative label covers exactly one value.
+    parts = []
+    start = 0
+    for match in _ADMIN_FIELD.finditer(text):
+        parts.extend([redact(text[start:match.start("id")]), match["id"]])
+        start = match.end("id")
+    parts.append(redact(text[start:]))
+    return "[비공개]" if "[비공개]" in parts else "".join(parts)
+
+
 def redact(text):
     text = normalize_for_ollama(text)
     findings = detect_pii(text)
@@ -26,7 +57,7 @@ def redact(text):
 
 def clean(value):
     if isinstance(value, dict):
-        return {key: clean(item) for key, item in value.items()}
+        return {key: redact_document(item) if key == "content" else clean(item) for key, item in value.items()}
     if isinstance(value, list):
         return [clean(item) for item in value]
     return redact(value) if isinstance(value, str) else value

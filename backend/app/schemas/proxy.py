@@ -54,6 +54,7 @@ class UserChatResponse(BaseModel):
     content: str | None
     input_masked: bool = False
     output_masked: bool = False
+    provider_called: bool
 
 
 class DetectionPreviewItem(BaseModel):

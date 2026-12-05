@@ -56,7 +56,7 @@ async def _resident_center_context(req: ProxyRequest, safe_message: str, summary
 
 
 async def _chat_content(message, request_id, req, options, note, summary):
-    if (summary.get("resident_search_status") == "personal_lookup_restricted"
+    if (summary.get("resident_search_status") in {"personal_lookup_restricted", "no_evidence", "documents_excluded"}
             or summary.get("resident_answer_status") == "fee_not_in_source"):
         return note.strip(), not_called_provider_metadata()
     response = await generate_upstream_response(message, request_id=request_id, requested_model=req.model, **options)

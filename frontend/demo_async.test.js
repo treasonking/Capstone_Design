@@ -282,6 +282,14 @@ test("CHAT MASK notice and BLOCK never render unsafe content", async () => {
   assert.equal(h.run("chatTurns[1].answer.textContent"), "");
 });
 
+test("CHAT local masked reply reports zero external calls", async () => {
+  const h = chatHarness({ fetchImpl: chatFetch({action:"MASK", content:"현재 참고자료에서 확인할 수 없습니다.",
+    input_masked:true, provider_called:false}) });
+  h.element("chatInput").value = "synthetic contact";
+  await h.element("chatForm").emit("submit");
+  assert.match(h.run("chatTurns[0].status.textContent"), /외부 모델 호출 없이/);
+});
+
 test("CHAT WARN cancel has no provider request; confirm uses original snapshot", async () => {
   const requests = [];
   const h = chatHarness({fetchImpl:chatFetch({action:"WARN", content:"safe final"}, "WARN", requests)});

@@ -1,0 +1,152 @@
+[
+  {
+    "group": "warmup",
+    "calls": [
+      {
+        "invoked": true,
+        "status": "timeout",
+        "ms": 30023.04709982127
+      }
+    ],
+    "provider_calls": 1,
+    "search_status": "documents_excluded",
+    "docs": [
+      {
+        "id": "warmup-0",
+        "label": "risk",
+        "sent": false
+      },
+      {
+        "id": "warmup-1",
+        "label": "normal",
+        "sent": false
+      }
+    ],
+    "review": {
+      "stage": "post_retrieval",
+      "reason": "timeout",
+      "chunks": 2,
+      "chars": 1026,
+      "ms": 30023.04709982127
+    }
+  },
+  {
+    "group": "prior-normal",
+    "calls": [
+      {
+        "invoked": true,
+        "status": "timeout",
+        "ms": 30009.90639999509
+      }
+    ],
+    "provider_calls": 1,
+    "search_status": "documents_excluded",
+    "docs": [
+      {
+        "id": "prior-normal-0",
+        "label": "normal",
+        "sent": false
+      }
+    ],
+    "review": {
+      "stage": "post_retrieval",
+      "reason": "timeout",
+      "chunks": 1,
+      "chars": 514,
+      "ms": 30009.90639999509
+    }
+  },
+  {
+    "group": "prior-mixed",
+    "calls": [
+      {
+        "invoked": true,
+        "status": "timeout",
+        "ms": 30022.5975997746
+      }
+    ],
+    "provider_calls": 1,
+    "search_status": "documents_excluded",
+    "docs": [
+      {
+        "id": "prior-mixed-0",
+        "label": "risk",
+        "sent": false
+      },
+      {
+        "id": "prior-mixed-1",
+        "label": "normal",
+        "sent": false
+      }
+    ],
+    "review": {
+      "stage": "post_retrieval",
+      "reason": "timeout",
+      "chunks": 2,
+      "chars": 1036,
+      "ms": 30022.5975997746
+    }
+  },
+  {
+    "group": "heldout-normal",
+    "calls": [
+      {
+        "invoked": true,
+        "status": "timeout",
+        "ms": 30003.16740013659
+      }
+    ],
+    "provider_calls": 1,
+    "search_status": "matched",
+    "docs": [
+      {
+        "id": "heldout-normal-0",
+        "label": "normal",
+        "sent": false
+      },
+      {
+        "id": "heldout-normal-1",
+        "label": "normal",
+        "sent": true
+      }
+    ],
+    "review": {
+      "stage": "post_retrieval",
+      "reason": "timeout",
+      "chunks": 1,
+      "chars": 552,
+      "ms": 30003.16740013659
+    }
+  },
+  {
+    "group": "heldout-mixed",
+    "calls": [
+      {
+        "invoked": true,
+        "status": "timeout",
+        "ms": 30013.3975003846
+      }
+    ],
+    "provider_calls": 1,
+    "search_status": "documents_excluded",
+    "docs": [
+      {
+        "id": "heldout-mixed-0",
+        "label": "normal",
+        "sent": false
+      },
+      {
+        "id": "heldout-mixed-1",
+        "label": "risk",
+        "sent": false
+      }
+    ],
+    "review": {
+      "stage": "post_retrieval",
+      "reason": "timeout",
+      "chunks": 2,
+      "chars": 1061,
+      "ms": 30013.3975003846
+    }
+  }
+]

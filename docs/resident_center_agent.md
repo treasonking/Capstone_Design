@@ -136,7 +136,9 @@ python -m backend.app.services.resident_ingest --index
 
 각 조각은 원본 ID·페이지·시작 위치를 갖는다. 페이지 단위로 마스킹한 뒤 최대 1,200자 단위로 나누고 검색용 텍스트만 로컬 색인에 보낸다. 변경 후 서버를 재시작한다. 자료는 모든 주민센터 이용자에게 공개되는 공통 코퍼스다. 개인 서류·사용자 업로드 경로는 지원하지 않는다.
 
-주민센터 경로는 질문·이력 검사를 통과한 후 검색한다. 검색 전 Qwen은 모호한 입력만 검사한다. 검색 후에는 조각별로 개인정보를 처리하고 확정 인젝션을 제외한다. 답변 형식이나 지시문이 의심되는 조각만 출처 ID와 함께 로컬 Qwen에 한 번 묶어 보낸다. 이때 질문·이력을 다시 보내지 않는다. 모호한 묶음에서 위험 판정, 시간 초과, 모델 비활성화 또는 검사 실패가 발생하면 해당 묶음 전체를 제외하므로 정상 자료도 함께 빠질 수 있다. 통과한 조각만 사용자 입력의 인용 JSON과 출처 목록에 들어간다. SSE는 버퍼링 후 Validator를 거친다.
+주민센터 경로는 질문·이력을 검사하고 검색한다. 검색 전 Qwen은 모호한 입력만 검사한다. 검색 후에는 개인정보를 가리고 확정 인젝션을 제외한 뒤, 의심스러운 조각만 출처 ID와 함께 로컬 Qwen에 하나씩 보낸다. 이 단계의 입력에는 질문·이력이 없다. 위험, 시간 초과, 모델 비활성화, 불완전한 응답은 해당 조각만 제외한다. 감사 로그의 `input.document_review.documents`에는 조각 ID, 보존 여부, 사유가 남는다. 통과한 조각만 생성 입력과 화면 출처에 들어간다.
+
+검색 결과가 비었으면 `no_evidence`, 검색된 조각이 전부 제외됐으면 `documents_excluded`로 기록한다. 둘 다 “현재 참고자료에서 확인할 수 없습니다”라는 로컬 안내를 출력 Validator로 보낸다. 일반 채팅과 버퍼링 방식 SSE에 같은 정책을 적용한다. 사용자 응답의 `provider_called`와 감사 기록의 `upstream_called`에서 외부 호출 여부를 확인할 수 있다.
 
 공개자료의 독립된 연락처 필드가 한 줄 접힌 경우 원문 범위 전체를 가린다. 줄·열 경계가 불확실한 숫자는 조각을 제외한다. 문서번호·접수번호 예외는 공개자료에서 명시적 필드 구분자와 해당 값의 끝을 확인할 때만 적용한다. 개인별 지원금 조회는 검색과 생성 모델 호출을 생략하고 로컬 안내를 출력 검증에 전달한다.
 
@@ -146,6 +148,9 @@ python -m backend.app.services.resident_ingest --index
 
 ```powershell
 $env:LLM_PROVIDER = "openai"
+$keyInput = Read-Host 'OpenAI 프로젝트 API 키' -AsSecureString
+$env:OPENAI_API_KEY = [System.Net.NetworkCredential]::new('', $keyInput).Password
+Remove-Variable keyInput
 $env:OPENAI_MODEL = "gpt-4.1-mini"
 $env:RESIDENT_SEARCH_MODE = "hybrid"
 $env:OLLAMA_ENABLED = "true"
@@ -154,6 +159,15 @@ python -m evaluation.resident_answers evaluation/datasets/resident_demo.json rep
 # 6번 및 전체 10건 성공 후 같은 설정에서 전달량만 바꿔 비교한다.
 $env:RESIDENT_CONTEXT_COUNT = "3"
 python -m evaluation.resident_answers evaluation/datasets/resident_demo.json reports/demo_live_n3.json
+```
+
+12월 5일의 인증 시도는 Elasticsearch 단독, 전달 상한 3으로 실행했다. 키 교체 후 같은 조건으로 확인하려면 위에서 설정한 셸에서 아래 명령을 실행한다.
+
+```powershell
+$env:RESIDENT_SEARCH_MODE = "elastic"
+$env:RESIDENT_CONTEXT_COUNT = "3"
+python -m evaluation.resident_answers evaluation/datasets/resident_demo.json reports/demo_recheck.json
+.\scripts\run_proxy_openai.ps1
 ```
 
 실제 평가기는 인증된 앱의 `/proxy/chat` 경로와 서버의 Provider 선택·모델 설정을 사용한다. 10문항 중 6번을 먼저 검사하고, 서비스 응답의 인증 오류 또는 HTTP 인증 실패가 발생하면 해당 건을 저장하고 중단한다. `not_run`은 호출하지 않은 항목이다. 성공한 응답은 실제 입력 문서 ID와 공개 구절을 함께 기록한다. 근거 일치와 질문 충족은 구절과 답변을 직접 대조해야 한다. [전후 검증표](../reports/resident_rag.md)

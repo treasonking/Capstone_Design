@@ -100,7 +100,7 @@ async def prepare_instructions(safe_message: str, base_instructions: str, summar
     if not docs:
         if restricted:
             return instructions, evidence, "\n\n개인별 지원금은 주민센터 안내 채팅에서 조회할 수 없습니다. 담당 주민센터에 확인해 주세요."
-        return instructions, evidence, "\n\n공개자료 검색 결과: 해당 업무의 근거자료가 없습니다. 담당 주민센터 확인이 필요합니다."
+        return instructions, evidence, "현재 참고자료에서 확인할 수 없습니다. 담당 주민센터에 확인해 주세요."
     sources = "\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)"
     for doc in docs:
         sources += (f'\n[{doc["id"]}] {doc["source_title"]}\n{doc["source_url"]}'

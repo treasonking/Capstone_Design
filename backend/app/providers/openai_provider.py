@@ -120,7 +120,10 @@ def _translate_openai_error(
         "latency_ms": latency_ms,
     }
     if error_name == "AuthenticationError":
-        return ProviderAuthError(**common)
+        status = getattr(exc, "status_code", None)
+        code = getattr(exc, "code", None)
+        return ProviderAuthError(**common, http_status=status if isinstance(status, int) else None,
+                                 auth_code=code if code in ("invalid_api_key", "invalid_authentication") else None)
     if error_name == "RateLimitError":
         return ProviderRateLimitedError(**common)
     if error_name == "APITimeoutError":

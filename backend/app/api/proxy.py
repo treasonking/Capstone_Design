@@ -202,6 +202,7 @@ async def proxy_chat(
         content=None if result.action in {"BLOCK", "ERROR"} else result.content,
         input_masked=result.input_action == "MASK" or result.audit_summary.get("input", {}).get("provider_input_masked") is True,
         output_masked=result.output_action == "MASK",
+        provider_called=result.audit_summary["upstream_called"],
     )
 
 

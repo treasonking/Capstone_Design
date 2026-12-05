@@ -49,7 +49,7 @@ def test_user_chat_retrieves_only_after_preflight_and_masks_before_provider(inte
     assert "resident-copy" in calls[0][0]
     assert "010-1234-5678" not in str(calls)
     assert "https://www.guro.go.kr/" in result["content"]
-    assert set(result) == {"action", "content", "input_masked", "output_masked"}
+    assert set(result) == {"action", "content", "input_masked", "output_masked", "provider_called"}
     saved = log.read_text(encoding="utf-8")
     assert body["message"] not in saved
     assert "010-1234-5678" not in saved
@@ -79,8 +79,8 @@ def test_no_evidence_is_explicit(integrated):
     client, calls, _ = integrated
     assert resident_center_agent.search_services("복지 수급 자격") == []
     result = client.post("/proxy/chat", json={"message": "복지 수급 자격", "assistant": "resident_center"}).json()
-    assert "근거자료가 없습니다" in result["content"]
-    assert "공개 참고자료(JSON):\n[]" in calls[0][0]
+    assert "현재 참고자료에서 확인할 수 없습니다" in result["content"]
+    assert calls == []
 
 
 def test_personal_lookup_is_answered_locally(integrated, monkeypatch):

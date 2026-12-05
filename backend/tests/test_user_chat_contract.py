@@ -35,7 +35,8 @@ def test_user_projection_and_raw_text_not_logged(chat):
     assert calls == []
     response = client.post("/proxy/chat?debug=true", json={"message": raw, "user_id": raw})
     assert response.status_code == 200
-    assert response.json() == {"action": "MASK", "content": "검증된 합성 답변", "input_masked": True, "output_masked": False}
+    assert response.json() == {"action": "MASK", "content": "검증된 합성 답변", "input_masked": True,
+                               "output_masked": False, "provider_called": True}
     assert len(calls) == 1
     for sensitive in ("010-1234-5678", "demo@example.com"):
         assert sensitive not in calls[0]
@@ -108,7 +109,7 @@ def test_provider_error_does_not_expose_internal_metadata(chat, monkeypatch):
     result = chat[0].post("/proxy/chat", json={"message": "public question"}).json()
     assert result["action"] == "ERROR" and result["content"] is None
     assert "internal-model" not in str(result)
-    assert set(result) == {"action", "content", "input_masked", "output_masked"}
+    assert set(result) == {"action", "content", "input_masked", "output_masked", "provider_called"}
 
 
 def test_legacy_detailed_chat_requires_admin_and_preserves_schema(chat):

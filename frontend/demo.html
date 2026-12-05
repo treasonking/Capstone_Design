@@ -1703,7 +1703,8 @@
         turn.completed = true;
         turn.answer.hidden = false;
         turn.answerLabel.hidden = false;
-        turn.status.textContent = payload.input_masked ? "개인정보를 가리고 전송했습니다."
+        turn.status.textContent = payload.provider_called === false ? "외부 모델 호출 없이 안내했습니다."
+          : payload.input_masked ? "개인정보를 가리고 전송했습니다."
           : payload.output_masked ? "답변의 개인정보를 가렸습니다."
           : payload.action === "WARN" ? "주의가 필요한 내용입니다. 답변을 확인해 주세요." : "";
       } catch (error) {

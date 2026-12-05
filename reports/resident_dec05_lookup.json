@@ -1,0 +1,7 @@
+{
+  "action": "ALLOW",
+  "answer": "개인별 지원금은 주민센터 안내 채팅에서 조회할 수 없습니다. 담당 주민센터에 확인해 주세요.",
+  "provider_called": false,
+  "validator": "PASS",
+  "search_status": "personal_lookup_restricted"
+}

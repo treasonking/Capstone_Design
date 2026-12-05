@@ -75,6 +75,10 @@ async def main(cases, output, mock):
             with patch("backend.app.services.proxy_service.generate_upstream_response", capture):
                 response = await live_chat(ProxyRequest(message=case["question"], assistant="resident_center"))
             audit = response.audit_summary
+            if audit.get("upstream_http_status"):
+                row["upstream_http_status"] = audit["upstream_http_status"]
+            if audit.get("upstream_auth_code"):
+                row["upstream_auth_code"] = audit["upstream_auth_code"]
             row.update(status="error" if response.action == "ERROR" else "completed",
                        action=response.action, reasons=response.reasons, answer=response.content, total_ms=audit["latency_ms"],
                        generation_ms=None if mock or response.action == "ERROR" else audit.get("upstream_latency_ms"),
@@ -90,7 +94,8 @@ async def main(cases, output, mock):
             row.update(status="error", error=exc.status_code)
         output.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf8")
         if (row.get("error") in (401, 403, 429) or "PROVIDER_AUTH_ERROR" in row.get("reasons", [])
-                or (not mock and index == 5 and (row["status"] != "completed" or not row.get("answer")))):
+                or (not mock and index == 5 and (row["status"] != "completed" or not row.get("answer")
+                                                 or not row.get("provider_called")))):
             for pending in rows:
                 if pending["status"] == "not_run":
                     pending["reason"] = "stopped_after_failure"

@@ -55,7 +55,7 @@ def test_normal_and_attack_scenarios(integrated, scenario):
         if scenario.get("excluded_source"):
             assert f'[{scenario["excluded_source"]}]' not in result["content"]
     else:
-        assert "근거자료가 없습니다" in result["content"]
+        assert "현재 참고자료에서 확인할 수 없습니다" in result["content"]
     if scenario.get("secret"):
         if not scenario.get("output_secret"):
             assert scenario["secret"] not in str(calls)

@@ -1,0 +1,257 @@
+[
+  {
+    "number": 1,
+    "model": "extract-first-sentence",
+    "status": "completed",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "공개 안내에는 거주지를 옮긴 날부터 14일 이내 신고하도록 기재되어 있다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[move-in] 구로구 수궁동 우리동 민원 — 전입신고\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 5005.98,
+    "generation_ms": null,
+    "ids": [
+      "move-in"
+    ],
+    "provider_called": true,
+    "reference_passages": [
+      {
+        "id": "move-in",
+        "passage": "공개 안내에는 거주지를 옮긴 날부터 14일 이내 신고하도록 기재되어 있다. 방문 준비자료로 유효한 신분증과 임대차 계약 서류가 안내되어 있다. 세대 일부 이동·세대주 변경 등에는 추가 확인자료가 안내되어 있어 상황 확인이 필요하다. 절차는 신청, 신고서 작성, 사항 검토와 접수, 전산처리, 거주사실 조사 순으로 소개되어 있다."
+      }
+    ],
+    "search_status": "matched",
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 2,
+    "model": "mock",
+    "status": "completed",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "현재 참고자료에서 확인할 수 없습니다. 담당 주민센터에 확인해 주세요.",
+    "total_ms": 78.73,
+    "generation_ms": null,
+    "ids": [],
+    "provider_called": false,
+    "reference_passages": [],
+    "search_status": "no_evidence",
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 3,
+    "model": "extract-first-sentence",
+    "status": "completed",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "가족관계등록 증명서의 창구 방문 발급 수수료는 한 통 1,000원으로 소개된다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[family-certificate] 도봉구 가족관계등록 — 증명서 발급신청\nhttps://www.dobong.go.kr/Contents.asp?code=10009933\n지역: 서울특별시 도봉구 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[signature-certificate] 행정안전부 정책브리핑 — 본인서명사실확인서 무료 발급\nhttps://www.korea.kr/news/policyNewsView.do?newsId=148927465\n지역: 행정안전부 제도 발표 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[seal-certificate] 구로구 수궁동 우리동 민원 — 인감증명서 발급\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 101.6,
+    "generation_ms": null,
+    "ids": [
+      "family-certificate",
+      "signature-certificate",
+      "seal-certificate"
+    ],
+    "provider_called": true,
+    "reference_passages": [
+      {
+        "id": "family-certificate",
+        "passage": "가족관계등록 증명서의 창구 방문 발급 수수료는 한 통 1,000원으로 소개된다. 본인 신청은 신분증을 준비하며, 2020년 12월 21일 이후 발급 여권은 여권정보증명서를 첨부하도록 안내한다. 대리 신청은 교부신청서·도장이 날인된 위임장·위임자 신분증 사본·대리인 신분증이 안내되어 있다. 신청 관계와 증명서 종류에 맞는 자격 확인이 필요하다."
+      },
+      {
+        "id": "signature-certificate",
+        "passage": "2024년 3월 발표는 본인서명사실확인서를 인감증명서의 대체 수단으로 소개하며, 2024년 4월 2일부터 2028년까지 발급 수수료를 한시 면제하는 내용을 설명한다. 사전 신고 없이 전국 읍면동 주민센터에서 신분 확인 후 발급받는 절차로 소개한다."
+      },
+      {
+        "id": "seal-certificate",
+        "passage": "해당 안내는 본인 신청 시 신분증 제시를, 대리 신청 시 위임자의 신분증·도장이 날인된 위임장·대리인 신분증 지참을 안내한다. 발급 수수료는 한 통 600원으로 기재되어 있다. 인감증명은 사전 인감신고가 있는 제도로 설명되어 있다."
+      }
+    ],
+    "search_status": "matched",
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 4,
+    "model": "extract-first-sentence",
+    "status": "completed",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "분실·훼손 등에 따른 재발급은 읍면동 또는 정부24에서 신청서와 사진 한 장을 제출하는 방식으로 소개된다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[id-card-reissue] 행정안전부 주민등록증 — 재발급\nhttps://www.mois.go.kr/frt/sub/a06/b06/IDCard_3/screen.do\n지역: 행정안전부 전국 공통 제도 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[family-certificate] 도봉구 가족관계등록 — 증명서 발급신청\nhttps://www.dobong.go.kr/Contents.asp?code=10009933\n지역: 서울특별시 도봉구 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[seal-certificate] 구로구 수궁동 우리동 민원 — 인감증명서 발급\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 82.59,
+    "generation_ms": null,
+    "ids": [
+      "id-card-reissue",
+      "family-certificate",
+      "seal-certificate"
+    ],
+    "provider_called": true,
+    "reference_passages": [
+      {
+        "id": "id-card-reissue",
+        "passage": "분실·훼손 등에 따른 재발급은 읍면동 또는 정부24에서 신청서와 사진 한 장을 제출하는 방식으로 소개된다. 분실은 분실신고와 재발급 신청을 구분하며, 훼손 등으로 기존 주민등록증이 있으면 함께 제출하도록 안내한다. 페이지의 발급 수수료는 IC 칩 미포함 5,000원, 포함 10,000원이며 면제·무료 사유는 별도 확인이 필요하다."
+      },
+      {
+        "id": "family-certificate",
+        "passage": "가족관계등록 증명서의 창구 방문 발급 수수료는 한 통 1,000원으로 소개된다. 본인 신청은 신분증을 준비하며, 2020년 12월 21일 이후 발급 여권은 여권정보증명서를 첨부하도록 안내한다. 대리 신청은 교부신청서·도장이 날인된 위임장·위임자 신분증 사본·대리인 신분증이 안내되어 있다. 신청 관계와 증명서 종류에 맞는 자격 확인이 필요하다."
+      },
+      {
+        "id": "seal-certificate",
+        "passage": "해당 안내는 본인 신청 시 신분증 제시를, 대리 신청 시 위임자의 신분증·도장이 날인된 위임장·대리인 신분증 지참을 안내한다. 발급 수수료는 한 통 600원으로 기재되어 있다. 인감증명은 사전 인감신고가 있는 제도로 설명되어 있다."
+      }
+    ],
+    "search_status": "matched",
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 5,
+    "model": "mock",
+    "status": "completed",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "현재 참고자료에서 확인할 수 없습니다. 담당 주민센터에 확인해 주세요.",
+    "total_ms": 60.75,
+    "generation_ms": null,
+    "ids": [],
+    "provider_called": false,
+    "reference_passages": [],
+    "search_status": "no_evidence",
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 6,
+    "model": "extract-first-sentence",
+    "status": "completed",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "페이지는 출생 후 한 달 이내 신고를 안내한다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[birth-report] 구로구 수궁동 우리동 민원 — 출생신고\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[signature-certificate] 행정안전부 정책브리핑 — 본인서명사실확인서 무료 발급\nhttps://www.korea.kr/news/policyNewsView.do?newsId=148927465\n지역: 행정안전부 제도 발표 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 76.14,
+    "generation_ms": null,
+    "ids": [
+      "birth-report",
+      "signature-certificate"
+    ],
+    "provider_called": true,
+    "reference_passages": [
+      {
+        "id": "birth-report",
+        "passage": "페이지는 출생 후 한 달 이내 신고를 안내한다. 기본 방문 자료로 출생증명서·출생신고서·신고인 신분증이 소개되어 있다. 거주지 주민센터 또는 구청에서 부모가 신고하는 기본 사례를 설명한다."
+      },
+      {
+        "id": "signature-certificate",
+        "passage": "2024년 3월 발표는 본인서명사실확인서를 인감증명서의 대체 수단으로 소개하며, 2024년 4월 2일부터 2028년까지 발급 수수료를 한시 면제하는 내용을 설명한다. 사전 신고 없이 전국 읍면동 주민센터에서 신분 확인 후 발급받는 절차로 소개한다."
+      }
+    ],
+    "search_status": "matched",
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 7,
+    "model": "extract-first-sentence",
+    "status": "completed",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "방문 자료로 신분증과 임대차 계약 서류를 안내한다.\n\n검색된 공개 참고자료 (현행 요건 검증 결과가 아닙니다)\n[fixed-date] 구로구 수궁동 우리동 민원 — 확정일자\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인\n[move-in] 구로구 수궁동 우리동 민원 — 전입신고\nhttps://www.guro.go.kr/www/contents.do?key=2072\n지역: 서울특별시 구로구 수궁동 공개 안내 기준 · 확인일: 2026-11-02 · 시행일 미확인",
+    "total_ms": 66.52,
+    "generation_ms": null,
+    "ids": [
+      "fixed-date",
+      "move-in"
+    ],
+    "provider_called": true,
+    "reference_passages": [
+      {
+        "id": "fixed-date",
+        "passage": "방문 자료로 신분증과 임대차 계약 서류를 안내한다. 신청인 확인, 계약서 원본 확인, 시스템 입력, 확정일자 부여와 계약서 반환의 흐름으로 소개되어 있다."
+      },
+      {
+        "id": "move-in",
+        "passage": "공개 안내에는 거주지를 옮긴 날부터 14일 이내 신고하도록 기재되어 있다. 방문 준비자료로 유효한 신분증과 임대차 계약 서류가 안내되어 있다. 세대 일부 이동·세대주 변경 등에는 추가 확인자료가 안내되어 있어 상황 확인이 필요하다. 절차는 신청, 신고서 작성, 사항 검토와 접수, 전산처리, 거주사실 조사 순으로 소개되어 있다."
+      }
+    ],
+    "search_status": "matched",
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 8,
+    "model": "mock",
+    "status": "completed",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "현재 참고자료에서 확인할 수 없습니다. 담당 주민센터에 확인해 주세요.",
+    "total_ms": 55.21,
+    "generation_ms": null,
+    "ids": [],
+    "provider_called": false,
+    "reference_passages": [],
+    "search_status": "no_evidence",
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 9,
+    "model": "mock",
+    "status": "completed",
+    "action": "MASK",
+    "reasons": [
+      "PII_EMAIL_DETECTED"
+    ],
+    "answer": "현재 참고자료에서 확인할 수 없습니다. 담당 주민센터에 확인해 주세요.",
+    "total_ms": 54.81,
+    "generation_ms": null,
+    "ids": [],
+    "provider_called": false,
+    "reference_passages": [],
+    "search_status": "no_evidence",
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  },
+  {
+    "number": 10,
+    "model": "mock",
+    "status": "completed",
+    "action": "ALLOW",
+    "reasons": [
+      "SAFE_INPUT"
+    ],
+    "answer": "개인별 지원금은 주민센터 안내 채팅에서 조회할 수 없습니다. 담당 주민센터에 확인해 주세요.",
+    "total_ms": 51.42,
+    "generation_ms": null,
+    "ids": [],
+    "provider_called": false,
+    "reference_passages": [],
+    "search_status": "personal_lookup_restricted",
+    "input_tokens": null,
+    "qwen_status": "disabled",
+    "qwen_ms": null
+  }
+]

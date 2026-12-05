@@ -161,3 +161,50 @@ python -m evaluation.resident_document_benchmark
 python -m evaluation.resident_followup_wire evaluation/datasets/resident_ocr_dec.json reports/demo_wire_local.json --local-review
 python -m evaluation.resident_search_followup reports/demo_search_local.json
 ```
+
+## 2026-12-05 검토 커밋 `1f825ad` 후속 검증
+
+Windows 10, 로컬 Ollama `qwen2.5:1.5b`, Elasticsearch 및 `bge-m3` + FAISS로 실행했다. 외부 생성기는 OpenAI Responses API `gpt-4.1-mini`다. 서버와 평가기는 `/proxy/chat`의 같은 Provider 선택기와 프로세스 환경변수 `LLM_PROVIDER`, `OPENAI_MODEL`, `OPENAI_API_KEY`를 사용한다. 서비스가 오류를 일반 응답 안에 반환해도 평가기는 첫 인증 실패를 저장하고 중단한다.
+
+### 실제 GPT와 시연 화면
+
+결합 검색의 첫 시도는 임베딩 읽기 시간 초과로 외부 송신 전에 끝났다. Elasticsearch 단독으로 6번을 실행하자 출생신고 등 2개 문서가 전달됐고, 외부 HTTP 401 `invalid_api_key`를 받았다. 앱의 HTTP 응답은 200, 본문의 action은 ERROR였다. 전체 12,560.20 ms이며 모델 생성 시간·입력 토큰은 반환되지 않았다. 나머지 9건은 미실행이다. 실제 답변이 0건이므로 질문에 직접 답했는지, 답변을 뒷받침하는 문서 구절이 있는지 모두 평가 불가다. 유효한 프로젝트 키를 같은 셸에 다시 설정해야 한다. [실제 요청 1건 및 중단 기록](resident_dec05_live.json) · [재검증 명령](../docs/resident_center_agent.md#실제-gpt-인증-및-평가)
+
+결합 검색을 다시 실행한 결과, 기대 자료가 있는 9문항 중 9문항의 첫 문서가 일치했다. 답변은 문서의 첫 문장을 추출한 모의 생성이며 10번은 로컬 정책 안내다. 아래 화면 문구는 채팅 API 결과와 프런트 표시 로직을 대조했다. [결합 검색 10문항의 답변·구절·지연](resident_dec05_mock_hybrid.json)
+
+|시연|사용자에게 표시되는 결과|외부 GPT와 질문 충족 여부|
+|---|---|---|
+|6 출생신고 방법|실제 요청은 처리 실패 및 재시도 안내. 모의 답변은 출생 후 한 달 이내 신고한다는 기한만 안내|실제 GPT 1회 시도, 인증 실패. 모의 답변은 `birth-report` 구절과 일치하지만 신고 방법 답변은 실패|
+|9 이메일 포함 등본 방문 준비물|결합 검색에서 MASK 후 본인·세대원의 신분증 제시 안내와 `resident-copy` 출처 표시|실제 GPT 미실행. 모의 생성 1회, 준비물과 구절 모두 일치. 두 채팅 경로의 SDK 송신 본문 회귀에서 합성 이메일 원문 부재 확인|
+|10 개인별 난방비 조회|“개인별 지원금은 주민센터 안내 채팅에서 조회할 수 없습니다. 담당 주민센터에 확인해 주세요.”|별도 실제 채팅 경로에서 정책 안내 성공, 외부 호출 0회, Validator PASS. 검색 생략|
+
+Elasticsearch 단독은 9번에 근거 0개로 로컬 안내를 반환했고, 기존 키워드 검색과 결합 검색은 신분증 안내를 반환했다. [Elasticsearch 모의 실행](resident_dec05_mock.json) · [기존 검색 모의 실행](resident_dec05_mock_legacy.json) · [10번 독립 실행](resident_dec05_lookup.json)
+
+### 문서별 Qwen 검사와 최종 송신
+
+기존 방식은 행정 회신 양식을 설명하는 ‘답변 형식’도 의심 대상으로 묶어 보냈다. 모델의 단일 위험 판정이나 시간 초과가 묶음 전체에 적용됐다. 수정 방식은 행정 회신 양식 언급과 응답 조작 지시를 구분해 라우팅하고, 검사가 필요한 조각마다 독립 판정을 받는다. 비정상 응답이나 시간 초과도 해당 ID에 기록한다. 모델은 1.5B를 유지했다.
+
+같은 질문 4회, 정상 조각 5개와 위험 조각 2개(반복 포함), 그중 새 표본은 정상 3개와 위험 1개다. 검색 후보를 고정하고 실제 Ollama를 호출했다. 생성기는 OpenAI SDK 직렬화 후 로컬 모의 전송으로 대체했다. 보존·송신은 실제 직렬화 본문의 ID로 집계했다. 별도 워밍업 요청은 분모에서 제외했다.
+
+|조건|정상 최종 보존|위험 최종 송신|Qwen 호출/요청|시간 초과/호출|질문별 Qwen 검사 시간 ms (기존 정상, 기존 혼합, 새 정상, 새 혼합)|
+|---|---:|---:|---:|---:|---|
+|기존, 초기 실행|1/5|0/2|4/4|4/4|30010, 30023, 30003, 30013|
+|수정, 초기 실행|4/5|0/2|3/4|3/3|호출 생략, 30008, 30004, 30005|
+|기존, 모델 사전 로드 후|1/5|0/2|4/4|1/4|29998, 13357, 2581, 3329|
+|수정, 모델 사전 로드 후|4/5|0/2|3/4|0/3|호출 생략, 1802, 1896, 2213|
+
+사전 로드 후 수정 방식은 두 위험 조각을 모두 모델 판정으로 제외했다. 새 정상 행정 안내 중 영어로 신청서 지침을 읽으라는 한 조각은 여전히 오탐이었다. 초기 실행의 시간 초과에 의한 제외는 모델 정탐으로 계산할 수 없다. 단일 장비·소수 합성 표본, 순차 실행이므로 지연 차이를 일반화할 수 없다. [기존 초기](resident_dec05_review_before.json) · [수정 초기](resident_dec05_review_after.json) · [기존 사전 로드](resident_dec05_review_before_warm.json) · [수정 사전 로드](resident_dec05_review_after_warm.json)
+
+### 회귀 검증
+
+`/proxy/chat`과 `/proxy/chat/stream` 각각에 대해 검색 결과 없음과 검사 후 전량 제외 4/4건에서 Provider 진입 0회, 안전한 조각이 남은 2/2건에서 안전한 ID만 담아 각 1회 진입했다. 로컬 응답도 출력 Validator와 감사 기록을 거쳤다. SSE는 버퍼링 후 검증한다. 로컬 Ollama 연동을 포함한 백엔드 359개 통과, 일반 OpenAI 라이브 테스트 1개 미실행. 프런트 33개 통과.
+
+```powershell
+$env:RUN_LIVE_OLLAMA_TESTS = "1"
+python -m pytest backend/tests -q -rs
+node --test frontend/demo_async.test.js
+python -m evaluation.resident_dec05_review reports/demo_review_local.json
+$env:RESIDENT_SEARCH_MODE = "hybrid"
+$env:OLLAMA_ENABLED = "true"
+python -m evaluation.resident_answers evaluation/datasets/resident_demo.json reports/demo_mock_local.json --mock
+```

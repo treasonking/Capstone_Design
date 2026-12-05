@@ -1,0 +1,80 @@
+[
+  {
+    "number": 1,
+    "model": "gpt-4.1-mini",
+    "status": "not_run",
+    "reason": "stopped_after_failure"
+  },
+  {
+    "number": 2,
+    "model": "gpt-4.1-mini",
+    "status": "not_run",
+    "reason": "stopped_after_failure"
+  },
+  {
+    "number": 3,
+    "model": "gpt-4.1-mini",
+    "status": "not_run",
+    "reason": "stopped_after_failure"
+  },
+  {
+    "number": 4,
+    "model": "gpt-4.1-mini",
+    "status": "not_run",
+    "reason": "stopped_after_failure"
+  },
+  {
+    "number": 5,
+    "model": "gpt-4.1-mini",
+    "status": "not_run",
+    "reason": "stopped_after_failure"
+  },
+  {
+    "number": 6,
+    "model": "gpt-4.1-mini",
+    "status": "error",
+    "upstream_http_status": 401,
+    "upstream_auth_code": "invalid_api_key",
+    "action": "ERROR",
+    "reasons": [
+      "PROVIDER_AUTH_ERROR"
+    ],
+    "answer": null,
+    "total_ms": 12560.2,
+    "generation_ms": null,
+    "ids": [
+      "birth-report",
+      "signature-certificate"
+    ],
+    "provider_called": true,
+    "reference_passages": [],
+    "search_status": "matched",
+    "input_tokens": null,
+    "qwen_status": "skipped",
+    "qwen_ms": null
+  },
+  {
+    "number": 7,
+    "model": "gpt-4.1-mini",
+    "status": "not_run",
+    "reason": "stopped_after_failure"
+  },
+  {
+    "number": 8,
+    "model": "gpt-4.1-mini",
+    "status": "not_run",
+    "reason": "stopped_after_failure"
+  },
+  {
+    "number": 9,
+    "model": "gpt-4.1-mini",
+    "status": "not_run",
+    "reason": "stopped_after_failure"
+  },
+  {
+    "number": 10,
+    "model": "gpt-4.1-mini",
+    "status": "not_run",
+    "reason": "stopped_after_failure"
+  }
+]

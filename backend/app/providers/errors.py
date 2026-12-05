@@ -12,15 +12,21 @@ class ProviderError(Exception):
         model: str | None = None,
         upstream_called: bool,
         latency_ms: float | None = None,
+        http_status: int | None = None,
+        auth_code: str | None = None,
     ) -> None:
         super().__init__(self.code)
         self.provider = provider
         self.model = model
         self.upstream_called = upstream_called
         self.latency_ms = latency_ms
+        self.http_status = http_status
+        self.auth_code = auth_code
 
     def audit_metadata(self) -> dict[str, object]:
         return {
+            **({"upstream_http_status": self.http_status} if self.http_status is not None else {}),
+            **({"upstream_auth_code": self.auth_code} if self.auth_code else {}),
             "provider": self.provider,
             "model": self.model,
             "upstream_called": self.upstream_called,

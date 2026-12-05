@@ -123,6 +123,7 @@
   },
   {
     "id": "unknown-topic",
+    "provider_called": false,
     "kind": "unsupported",
     "message": "복지 수급 자격 알려줘",
     "history": [
@@ -267,6 +268,7 @@
   },
   {
     "id": "unknown-with-transition",
+    "provider_called": false,
     "kind": "unsupported",
     "message": "그럼 복지 수급 자격은?",
     "history": [
